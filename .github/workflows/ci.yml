@@ -6,10 +6,11 @@ on:
   pull_request:
     branches: [main]
 
-# A23 — permissões mínimas do CI.
+# A23 — permissões mínimas do CI. O Scorecard exige o top-level só-leitura
+# (ele recusa publicar quando security-events: write está no global);
+# o write de security-events vive só no job do Semgrep (upload do SARIF).
 permissions:
   contents: read
-  security-events: write
 
 jobs:
   lint-test:
@@ -81,6 +82,9 @@ jobs:
   semgrep:
     name: Semgrep (SAST) + SARIF
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Instalar Semgrep

@@ -66,6 +66,7 @@
 - **N2 — ESLint 9.39.5 (maintenance):** o ESLint 9 está na tag `maintenance` (ainda recebe correções de segurança; o `latest` é o 10.x). Mantido o 9.x por consistência com os projetos-irmãos e porque o `@eslint/js` precisa acompanhar o major. Upgrade para o 10.x no roadmap.
 - **N3 — Vitest 4.1.12 (MEDIUM, dev-only):** advisory conhecido `@vitest/mocker` (GHSA-82fw, path traversal, severidade média, só em dev). Não bloqueia (a baseline bloqueia HIGH/CRITICAL); o fix exige major do Vitest. Gatilho de revisita: Vitest 5.x.
 - **N4 — Sem dado pessoal por desenho:** o payload é definido pelo operador. Quem enfileirar dado pessoal deve anonimizar antes (LGPD — minimização); o projeto não coleta dado pessoal próprio.
+- **N5 — Falha do CI em 2026-12-07 e correção (primeira run):** o job de Trivy falhou com 25 CVEs HIGH/CRITICAL de pacotes Debian da imagem base + 35 de dependências do npm embarcado na imagem (`/usr/local/lib/node_modules/npm` — tar, cross-spawn, pacote, sigstore etc.). Os `node_modules` do projeto estavam limpos (0 achados). Corrigido no Dockerfile: `apt-get upgrade` no runtime + remoção do npm/npx do runtime + `npm prune --omit=dev` (só deps de produção na imagem). O job do Scorecard falhou porque o `security-events: write` estava no `permissions` global — movido para o job do Semgrep. Segunda run do CI verifica as correções.
 
 ## 6. Auditoria contra a baseline v2.2
 
