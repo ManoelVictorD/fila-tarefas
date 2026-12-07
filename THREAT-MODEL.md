@@ -75,18 +75,18 @@
 | A1 Gitleaks | ✅ PASSA | Job `gitleaks` no CI (fetch-depth 0); secret scanning + push protection a habilitar via API |
 | A2 npm audit | ✅ PASSA (CI) | Job `audit` (`npm audit --audit-level=high`); local bloqueado pelo proxy — ver N1 |
 | A3 SAST | ✅ PASSA | Job `semgrep` (ERROR bloqueia) + SARIF enviado ao code scanning |
-| A4 Dependabot | ⏳ a habilitar | `dependabot.yml` presente; alerts + security updates a habilitar via API |
-| A5 Secret scanning + push protection | ⏳ a habilitar | a habilitar via API (ver relatório) |
+| A4 Dependabot | ✅ PASSA | alerts + security updates habilitados via API (verify: alerts endpoint 200, 0 abertos) |
+| A5 Secret scanning + push protection | ✅ PASSA | Ambos habilitados via API (verify: secret_scanning=enabled, push_protection=enabled) |
 | A6 HTTPS | ✅ PASSA | Sem URL `http://` fora localhost no código |
 | A7 Headers | ✅ PASSA | CSP + HSTS + nosniff + XFO + Referrer-Policy + Permissions-Policy (teste automatizado) |
 | A8 Erro sem vazar informação | ✅ PASSA | Handler global genérico; teste adversário verifica ausência de stack/caminho |
 | A9 Validação de entrada | ✅ PASSA | Zod em todas as rotas; teste com entrada malformada |
 | A10 Resiliência | ✅ PASSA | Corpo vazio/JSON inválido/payload gigante tratados sem crash |
 | A11 Logs sem dados sensíveis | ✅ PASSA | Log só com id/tipo/estado |
-| A12 CI verde no main | ⏳ a verificar | A verificar após o primeiro push (run do CI) |
+| A12 CI verde no main | ✅ PASSA | Run 47805160032 (commit 247b192): conclusion success, todos os jobs verdes |
 | A13 README + SECURITY.md | ✅ PASSA | Ambos na raiz |
 | A14 Dependências atualizadas | ✅ PASSA | Node 20, Fastify 5, Zod 4; ESLint 9 maintenance — ver N2 |
-| A15 Branch protection | ⏳ a configurar | Ativar após o push (status checks, sem exigir PR) |
+| A15 Branch protection | ✅ PASSA | Ativa no main: required_status_checks strict com 6 contexts (lint/testes, audit, Trivy, Gitleaks, Semgrep, Scorecard), sem exigir PR, enforce_admins=false |
 | A16 Dependency review | ✅ PASSA | Job `dependency-review` em PRs (fail-on-severity high) |
 | A17 Actions por SHA | ✅ PASSA | Todas as Actions fixadas por SHA completo |
 | A18 Scorecard | ✅ PASSA | Job `scorecard` (v2.4.2 por SHA) |
