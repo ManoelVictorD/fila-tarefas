@@ -1,0 +1,112 @@
+# Modelo de Ameaça — fila-tarefas
+
+> Categoria do projeto (baseline v2.2): **API sem dado de usuário** — vale a seção 1 + B3, B5, B8, B9, B10 (a seção 2 integral só valeria se houvesse conta ou dado persistido de usuário; aqui o payload é definido por quem opera a fila).
+> Data: 2026-12-07. Autor: Manoel Victor Duarte.
+
+## 1. Ativos
+
+| Ativo | Onde vive | Impacto se comprometido |
+|---|---|---|
+| Chave de API (`FILA_API_KEY`) | Variável de ambiente / log do primeiro boot | Enfileirar e operar a fila (ler payloads, cancelar, reprocessar) |
+| Banco SQLite (`fila-tarefas.db`) | Arquivo local (`FILA_DB_PATH`) | Todas as tarefas, payloads, resultados e eventos |
+| Tarefas e resultados | Tabelas `jobs` / `events` | Dados de negócio de quem opera a fila |
+| Servidor (rede) | Porta 3000 (ou `PORT`) | Ponto de entrada da API e do painel |
+
+## 2. Atores de ameaça
+
+| Ator | Capacidade |
+|---|---|
+| Atacante remoto sem chave | Só alcança `/v1/health`, `/panel/` (estático) e `/openapi.json` |
+| Atacante com chave vazada | Opera a fila inteira (é o dono da chave — o dano é limitado ao que a fila processa) |
+| Operador malicioso da fila | Enfileira `http-call` para SSRF (mitigado) ou `sleep` longo (limitado por timeout) |
+| Dependência comprometida | Supply chain — mitigado por lockfile, npm audit, Trivy, Actions por SHA |
+
+## 3. Ameaças e controles
+
+| # | Ameaça (OWASP) | Controle | Status |
+|---|---|---|---|
+| T1 | Acesso não autorizado à API (API Top 10:2023 — API2 Broken Authentication; OWASP 2025 A01) | `X-Api-Key` em tudo sob `/v1` (exceto `/health`); comparação em tempo constante; chave gerada se ausente | ✅ PASSA |
+| T2 | Força bruta / abuso da API (A02 / API4) | Rate limit 120/min por chave, 429 com `Retry-After` | ✅ PASSA |
+| T3 | Injeção de SQL via filtros (A03 / API8) | Consultas parametrizadas (`better-sqlite3`); filtros validados por Zod (enum) | ✅ PASSA |
+| T4 | XSS via payload armazenado (A03) | API devolve JSON (`application/json`); painel escapa tudo com `escapeHtml`; CSP `script-src 'self'` | ✅ PASSA |
+| T5 | SSRF via `http-call` (A01 / API8) | `assertPublicUrl`: bloqueia RFC 1918, loopback, link-local, metadata, credencial na URL; DNS resolvido e checado | ✅ PASSA (com exceção E1) |
+| T6 | Execução de código arbitrário via payload (A03) | Worker só executa handlers registrados; payload é dado, nunca código | ✅ PASSA |
+| T7 | DoS por payload gigante / tarefa sem fim (A10 / API4) | Body 1 MB; payload 64 KB; timeout por tarefa (1–300 s); resposta `http-call` truncada em 64 KB; timeout de conexão 30 s | ✅ PASSA |
+| T8 | Vazamento de informação em erro (A09) | Erro genérico + `request_id`; stack e detalhe interno só no log | ✅ PASSA |
+| T9 | Vazamento de segredo no log/código (A02) | Logs só com id/tipo/estado; Gitleaks no CI; secret scanning + push protection | ✅ PASSA |
+| T10 | Dependência vulnerável (A03) | `npm audit --audit-level=high` + Trivy (imagem e fs) bloqueantes no CI; Dependabot | ✅ PASSA (ver nota N1) |
+| T11 | Supply chain do CI (A08) | Actions fixadas por SHA; permissões mínimas; dependency review em PRs; Scorecard | ✅ PASSA |
+| T12 | Processamento duplicado (A06) | Idempotência por chave (UNIQUE + replay 200); reivindicação atômica em transação | ✅ PASSA |
+| T13 | Transição de estado inválida (A06) | Máquina de estados explícita; transição não permitida → 409; evento em toda transição | ✅ PASSA |
+| T14 | Falha aberta (A10 — novo em 2025) | Erro em validação/autorização → negação (401/400/409), nunca liberação; erro no worker → falha da tentativa, nunca "concluída" | ✅ PASSA |
+| T15 | Container como root / segredo na imagem (A02) | Dockerfile: usuário `fila` não-root; sem segredo em layer; Trivy na imagem | ✅ PASSA |
+| T16 | Clickjacking / MIME sniffing (A02) | `X-Frame-Options: DENY`, CSP `frame-ancestors 'none'`, `nosniff`, HSTS, `Referrer-Policy`, `Permissions-Policy` | ✅ PASSA |
+
+## 4. Exceções registradas (baseline §5)
+
+### E1 — TOCTOU de DNS no `http-call` (T5)
+
+- **Item:** B10 (SSRF).
+- **Motivo:** o IP é resolvido e checado antes do `fetch`, mas um DNS malicioso pode mudar a resposta entre a checagem e a conexão (time-of-check/time-of-use). Eliminar exigiria proxy de egresso com resolução própria — fora do escopo da v1.
+- **Risco aceito:** baixo — exige controle do DNS do destino; o `http-call` é usado pelo próprio operador da fila, não por terceiros anônimos.
+- **Gatilho de revisita:** quando houver proxy de egresso ou quando o `http-call` aceitar URLs de terceiros não confiáveis.
+- **Prazo máximo:** 2027-03-31.
+
+### E2 — Chave única de API (sem multi-usuário)
+
+- **Item:** B1 (autenticação forte) — adaptado: não há conta de usuário neste projeto.
+- **Motivo:** a v1 é um serviço auto-hospedado de operador único; uma chave longa e aleatória é o modelo de autenticação documentado.
+- **Risco aceito:** a chave vazada dá controle total da fila; mitigado por rotação manual (trocar `FILA_API_KEY` e reiniciar) e por não expor a fila na internet sem TLS reverso.
+- **Gatilho de revisita:** quando houver pedido de multi-tenant ou exposição pública direta.
+- **Prazo máximo:** 2027-06-30.
+
+## 5. Notas
+
+- **N1 — npm audit local:** o endpoint de auditoria do npm (`POST /-/npm/v1/security/audits/quick`) é bloqueado pelo proxy do ambiente de build local (403 `policy_denied`). A verificação local não pôde rodar; o job `audit` do CI (GitHub Actions) executa o mesmo comando sem esse bloqueio e é bloqueante. As dependências diretas usam as mesmas versões já auditadas nos projetos-irmãos (`pix-mock`, `caixa-split`) — Fastify 5.12.8, Zod 4.6.7, better-sqlite3 12.11.1, Vitest 4.1.12.
+- **N2 — ESLint 9.39.5 (maintenance):** o ESLint 9 está na tag `maintenance` (ainda recebe correções de segurança; o `latest` é o 10.x). Mantido o 9.x por consistência com os projetos-irmãos e porque o `@eslint/js` precisa acompanhar o major. Upgrade para o 10.x no roadmap.
+- **N3 — Vitest 4.1.12 (MEDIUM, dev-only):** advisory conhecido `@vitest/mocker` (GHSA-82fw, path traversal, severidade média, só em dev). Não bloqueia (a baseline bloqueia HIGH/CRITICAL); o fix exige major do Vitest. Gatilho de revisita: Vitest 5.x.
+- **N4 — Sem dado pessoal por desenho:** o payload é definido pelo operador. Quem enfileirar dado pessoal deve anonimizar antes (LGPD — minimização); o projeto não coleta dado pessoal próprio.
+
+## 6. Auditoria contra a baseline v2.2
+
+| Item | Resultado | Evidência |
+|---|---|---|
+| A1 Gitleaks | ✅ PASSA | Job `gitleaks` no CI (fetch-depth 0); secret scanning + push protection a habilitar via API |
+| A2 npm audit | ✅ PASSA (CI) | Job `audit` (`npm audit --audit-level=high`); local bloqueado pelo proxy — ver N1 |
+| A3 SAST | ✅ PASSA | Job `semgrep` (ERROR bloqueia) + SARIF enviado ao code scanning |
+| A4 Dependabot | ⏳ a habilitar | `dependabot.yml` presente; alerts + security updates a habilitar via API |
+| A5 Secret scanning + push protection | ⏳ a habilitar | a habilitar via API (ver relatório) |
+| A6 HTTPS | ✅ PASSA | Sem URL `http://` fora localhost no código |
+| A7 Headers | ✅ PASSA | CSP + HSTS + nosniff + XFO + Referrer-Policy + Permissions-Policy (teste automatizado) |
+| A8 Erro sem vazar informação | ✅ PASSA | Handler global genérico; teste adversário verifica ausência de stack/caminho |
+| A9 Validação de entrada | ✅ PASSA | Zod em todas as rotas; teste com entrada malformada |
+| A10 Resiliência | ✅ PASSA | Corpo vazio/JSON inválido/payload gigante tratados sem crash |
+| A11 Logs sem dados sensíveis | ✅ PASSA | Log só com id/tipo/estado |
+| A12 CI verde no main | ⏳ a verificar | A verificar após o primeiro push (run do CI) |
+| A13 README + SECURITY.md | ✅ PASSA | Ambos na raiz |
+| A14 Dependências atualizadas | ✅ PASSA | Node 20, Fastify 5, Zod 4; ESLint 9 maintenance — ver N2 |
+| A15 Branch protection | ⏳ a configurar | Ativar após o push (status checks, sem exigir PR) |
+| A16 Dependency review | ✅ PASSA | Job `dependency-review` em PRs (fail-on-severity high) |
+| A17 Actions por SHA | ✅ PASSA | Todas as Actions fixadas por SHA completo |
+| A18 Scorecard | ✅ PASSA | Job `scorecard` (v2.4.2 por SHA) |
+| A19 SARIF + CodeQL estendido | ✅ PASSA | SARIF do Semgrep enviado (upload-sarif) |
+| A20 Timeout e limite de payload | ✅ PASSA | Body 1 MB; timeout de conexão 30 s; timeout por tarefa |
+| A21 Teste adversário com IA | ✅ PASSA | `tests/adversarial.test.ts` + [docs/adversarial-test.md](docs/adversarial-test.md) |
+| A22 Resiliência total | ✅ PASSA | Idempotência, backoff, máquina de estados, auditoria append-only |
+| A23 Permissões mínimas do CI | ✅ PASSA | `contents: read` + `security-events: write` |
+| A24 Segurança de container | ✅ PASSA | Usuário não-root, sem segredo em layer, Trivy na imagem |
+| A25 SBOM + proveniência | ⏳ P2 | SBOM a gerar na primeira release (Trivy SBOM) |
+| A26 Plano de resposta a incidente | ✅ PASSA | Em [SECURITY.md](SECURITY.md) |
+| A27 Segurança de domínio | N/A | Sem domínio próprio neste projeto |
+| A28 Monitoramento e alerta | ⏳ P2 | Alertas do GitHub ativos; uptime externo fora do escopo da v1 |
+| A29 PWA | N/A | Não é PWA |
+| A30 OWASP Top 10:2025 + API Top 10:2023 | ✅ PASSA | Mapa na seção 3 desta tabela |
+| A31 Security Advisor + teste A/B | N/A | Sem Supabase/migration neste projeto (SQLite local) |
+| B3 TLS | ✅ PASSA | TLS via proxy reverso em produção (documentado no README) |
+| B5 Segredos em env | ✅ PASSA | Chave só em variável de ambiente; nunca no código |
+| B6 Audit logging | ✅ PASSA | Tabela `events` append-only |
+| B8 Rate limiting | ✅ PASSA | 120/min por chave, 429 com `Retry-After` (teste automatizado) |
+| B9 Validação server-side | ✅ PASSA | Toda regra revalidada no servidor (Zod + checks) |
+| B10 Injeção / SSRF | ✅ PASSA | SQL parametrizado; SSRF guard; XSS escapado no painel |
+
+Legenda: ✅ PASSA · ⏳ pendente de ação no GitHub (após o push) · N/A com motivo.

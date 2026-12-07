@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Painel da fila-tarefas — acompanhe a esteira de tarefas em segundo plano: fila, execução, retentativas e DLQ.">
+  <title>fila-tarefas — Painel da Esteira</title>
+  <link rel="stylesheet" href="/panel/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="2" y="18" width="44" height="12" rx="6" fill="#FACC15"/>
+        <circle cx="12" cy="24" r="4" fill="#475569"/>
+        <circle cx="24" cy="24" r="4" fill="#475569"/>
+        <circle cx="36" cy="24" r="4" fill="#475569"/>
+        <rect x="8" y="8" width="32" height="6" rx="3" fill="#F8FAFC"/>
+        <rect x="14" y="34" width="20" height="6" rx="3" fill="#F8FAFC"/>
+      </svg>
+      <div class="brand-text">
+        <h1>FILA-TAREFAS</h1>
+        <p>esteira de tarefas em segundo plano · um binário só</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="key-box">
+        <label for="api-key">Chave de API</label>
+        <input id="api-key" type="password" placeholder="FILA_API_KEY" autocomplete="off" spellcheck="false">
+        <button id="key-save" type="button">Conectar</button>
+      </div>
+      <div class="live" id="live-indicator" aria-live="polite">
+        <span class="live-dot" id="live-dot"></span>
+        <span id="live-text">desconectado</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- A ESTEIRA: visual do fluxo, animado -->
+    <section class="belt-section" aria-label="Esteira de tarefas">
+      <div class="section-head">
+        <h2>A ESTEIRA</h2>
+        <p class="section-sub">cada tarefa entra pela esquerda, atravessa a esteira e sai concluída — ou cai na DLQ</p>
+      </div>
+      <div class="belt" aria-hidden="true">
+        <div class="belt-track">
+          <div class="belt-stripes"></div>
+          <div class="belt-gear gear-a">⚙</div>
+          <div class="belt-gear gear-b">⚙</div>
+        </div>
+        <div class="stations">
+          <div class="station" data-status="pending"><span class="station-count" id="count-pending">0</span><span class="station-name">ENTRADA</span><span class="station-desc">na fila</span></div>
+          <div class="station-arrow">›</div>
+          <div class="station" data-status="running"><span class="station-count" id="count-running">0</span><span class="station-name">ESTEIRA</span><span class="station-desc">executando</span></div>
+          <div class="station-arrow">›</div>
+          <div class="station station-ok" data-status="completed"><span class="station-count" id="count-completed">0</span><span class="station-name">SAÍDA</span><span class="station-desc">concluídas</span></div>
+          <div class="station-arrow">›</div>
+          <div class="station station-warn" data-status="failed"><span class="station-count" id="count-failed">0</span><span class="station-name">RETENTATIVA</span><span class="station-desc">falhou · volta pra fila</span></div>
+          <div class="station-arrow">›</div>
+          <div class="station station-dead" data-status="dead"><span class="station-count" id="count-dead">0</span><span class="station-name">DLQ</span><span class="station-desc">morta · reprocessar</span></div>
+        </div>
+      </div>
+      <div class="flow" id="flow" aria-label="Últimas tarefas na esteira"></div>
+    </section>
+
+    <!-- MÉTRICAS -->
+    <section class="metrics" aria-label="Métricas">
+      <div class="metric"><span class="metric-value" id="stat-total">—</span><span class="metric-label">tarefas no total</span></div>
+      <div class="metric"><span class="metric-value" id="stat-success">—</span><span class="metric-label">taxa de sucesso</span></div>
+      <div class="metric"><span class="metric-value" id="stat-avg">—</span><span class="metric-label">duração média</span></div>
+      <div class="metric"><span class="metric-value" id="stat-hour">—</span><span class="metric-label">concluídas na última hora</span></div>
+      <div class="metric"><span class="metric-value" id="stat-failed-hour">—</span><span class="metric-label">falhas na última hora</span></div>
+      <div class="metric"><span class="metric-value" id="stat-oldest">—</span><span class="metric-label">mais antiga na fila</span></div>
+    </section>
+
+    <!-- ENFILEIRAR -->
+    <section class="enqueue" aria-label="Enfileirar tarefa">
+      <div class="section-head">
+        <h2>ENFILEIRAR TAREFA</h2>
+        <p class="section-sub">jogue uma tarefa na esteira e acompanhe o percurso dela ao vivo</p>
+      </div>
+      <form id="enqueue-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="job-type">Tipo</label>
+            <select id="job-type" name="type">
+              <option value="echo">echo — devolve o payload</option>
+              <option value="sleep">sleep — espera N milissegundos</option>
+              <option value="http-call">http-call — chama uma URL pública</option>
+              <option value="fail-always">fail-always — falha de propósito (testa DLQ)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="job-priority">Prioridade <output id="priority-out">5</output></label>
+            <input id="job-priority" name="priority" type="range" min="0" max="10" value="5" step="1">
+          </div>
+          <div class="field">
+            <label for="job-delay">Atraso (segundos)</label>
+            <input id="job-delay" name="delay_seconds" type="number" min="0" max="86400" value="0">
+          </div>
+          <div class="field">
+            <label for="job-attempts">Máx. de tentativas</label>
+            <input id="job-attempts" name="max_attempts" type="number" min="1" max="10" value="3">
+          </div>
+          <div class="field field-wide">
+            <label for="job-payload">Payload (JSON)</label>
+            <textarea id="job-payload" name="payload" rows="3" spellcheck="false">{"mensagem": "Olá da esteira"}</textarea>
+          </div>
+          <div class="field">
+            <label for="job-idempotency">Chave de idempotência (opcional)</label>
+            <div class="idempotency-row">
+              <input id="job-idempotency" name="idempotency_key" type="text" placeholder="ex.: pedido-12345" spellcheck="false">
+              <button id="idempotency-generate" type="button" title="Gerar chave">Gerar</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" type="submit">Colocar na esteira</button>
+          <span class="form-message" id="enqueue-message" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAREFAS -->
+    <section class="jobs" aria-label="Tarefas">
+      <div class="section-head jobs-head">
+        <div>
+          <h2>TAREFAS</h2>
+          <p class="section-sub">clique numa tarefa para ver o detalhe, o log e os eventos</p>
+        </div>
+        <div class="jobs-controls">
+          <div class="filters" id="filters" role="group" aria-label="Filtrar por estado">
+            <button type="button" data-filter="all" class="filter active">todas</button>
+            <button type="button" data-filter="pending" class="filter">pendentes</button>
+            <button type="button" data-filter="running" class="filter">rodando</button>
+            <button type="button" data-filter="completed" class="filter">concluídas</button>
+            <button type="button" data-filter="failed" class="filter">falharam</button>
+            <button type="button" data-filter="dead" class="filter">DLQ</button>
+            <button type="button" data-filter="cancelled" class="filter">canceladas</button>
+          </div>
+          <label class="refresh-toggle"><input type="checkbox" id="auto-refresh" checked> atualizar ao vivo (2s)</label>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Tipo</th><th>Estado</th><th>Prior.</th><th>Tent.</th><th>Criada</th><th>Duração</th><th>Erro</th><th></th></tr>
+          </thead>
+          <tbody id="jobs-body">
+            <tr><td colspan="9" class="empty">Conecte com a chave de API para ver as tarefas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- DETALHE -->
+  <aside class="drawer" id="drawer" aria-label="Detalhe da tarefa" hidden>
+    <div class="drawer-head">
+      <h2 id="drawer-title">Tarefa</h2>
+      <button id="drawer-close" type="button" aria-label="Fechar detalhe">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-actions">
+      <button class="btn-primary" id="drawer-retry" type="button">Reprocessar (DLQ → fila)</button>
+      <button class="btn-danger" id="drawer-cancel" type="button">Cancelar</button>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    <p><strong>fila-tarefas</strong> · fila + painel + retentativas + DLQ num binário só · SQLite · sem Redis, sem SaaS pago</p>
+    <p>Documentação da API: <a href="/openapi.json">/openapi.json</a> · Saúde: <a href="/v1/health">/v1/health</a></p>
+  </footer>
+
+  <script src="/panel/app.js"></script>
+</body>
+</html>

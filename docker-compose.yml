@@ -1,0 +1,18 @@
+services:
+  fila-tarefas:
+    build: .
+    container_name: fila-tarefas
+    ports:
+      - "3000:3000"
+    environment:
+      # Fixe a chave aqui (ou num .env) para não mudar a cada boot.
+      # FILA_API_KEY: troque-por-uma-chave-longa-e-aleatoria
+      FILA_DB_PATH: /app/data/fila-tarefas.db
+      FILA_SEED_DEMO: "true"
+      FILA_WORKER_CONCURRENCY: "4"
+    volumes:
+      - fila-tarefas-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  fila-tarefas-data:
