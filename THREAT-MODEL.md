@@ -96,8 +96,8 @@
 | A22 Resiliência total | ✅ PASSA | Idempotência, backoff, máquina de estados, auditoria append-only |
 | A23 Permissões mínimas do CI | ✅ PASSA | `contents: read` + `security-events: write` |
 | A24 Segurança de container | ✅ PASSA | Usuário não-root, sem segredo em layer, Trivy na imagem |
-| A25 SBOM + proveniência | ⏳ P2 | SBOM a gerar na primeira release (Trivy SBOM) |
-| A26 Plano de resposta a incidente | ✅ PASSA | Em [SECURITY.md](SECURITY.md) |
+| A25 SBOM + proveniência | ✅ PASSA | Job `docker` do CI gera SBOM CycloneDX da imagem (Trivy) e publica como artefato (`sbom-<sha>`, 30 dias) |
+| A26 Plano de resposta a incidente | ✅ PASSA | Em [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md) (resumo em SECURITY.md) |
 | A27 Segurança de domínio | N/A | Sem domínio próprio neste projeto |
 | A28 Monitoramento e alerta | ⏳ P2 | Alertas do GitHub ativos; uptime externo fora do escopo da v1 |
 | A29 PWA | N/A | Não é PWA |

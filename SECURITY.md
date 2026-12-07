@@ -30,6 +30,8 @@ O modelo de ameaça completo — incluindo riscos aceitos e exceções — está
 
 ## Plano de resposta a incidente
 
+O plano completo está em [INCIDENT-RESPONSE.md](INCIDENT-RESPONSE.md) — triagem, contenção por cenário (chave vazada, banco exposto, SSRF via `http-call`, imagem vulnerável, painel alterado), comunicação e post-mortem. Resumo:
+
 1. **Quem age:** o mantenedor (Manoel Victor Duarte).
 2. **Conter:** revogar/rodar a `FILA_API_KEY` (trocar a variável de ambiente e reiniciar); se o banco foi exposto, isolar o host e preservar o arquivo para análise.
 3. **Prazo:** P0 (vazamento de chave, execução indevida) em até 24 h; demais em até 5 dias úteis.
