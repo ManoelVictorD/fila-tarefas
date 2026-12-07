@@ -50,7 +50,7 @@ jobs:
       - name: Build da imagem
         run: docker build -t fila-tarefas:${{ github.sha }} .
       - name: Trivy (imagem)
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: fila-tarefas:${{ github.sha }}
           format: table
@@ -58,7 +58,7 @@ jobs:
           ignore-unfixed: true
           severity: CRITICAL,HIGH
       - name: Trivy (filesystem / dependências)
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -68,7 +68,7 @@ jobs:
           severity: CRITICAL,HIGH
       # A25 — SBOM CycloneDX da imagem, publicada como artefato do CI.
       - name: SBOM (CycloneDX) da imagem
-        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: fila-tarefas:${{ github.sha }}
           format: cyclonedx
