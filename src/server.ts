@@ -9,7 +9,7 @@ import {
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
 import { timingSafeEqual } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadConfig, type AppConfig } from "./config.js";
@@ -296,12 +296,20 @@ async function main(): Promise<void> {
   const { app, config, db, worker } = buildApp();
   if (config.seedDemo) seedDemoJobs(db);
   if (config.apiKeyGenerated) {
+    // A chave gerada NUNCA vai para o log em texto claro (CodeQL
+    // js/clear-text-logging): ela é salva num arquivo com acesso
+    // restrito (0600) ao lado do banco, e o log registra só o caminho.
+    // Defina FILA_API_KEY no ambiente para usar uma chave conhecida.
+    const keyFile = join(dirname(config.dbPath), "fila-api-key.txt");
+    mkdirSync(dirname(keyFile), { recursive: true });
+    writeFileSync(keyFile, `${config.apiKey}\n`, { mode: 0o600 });
+    chmodSync(keyFile, 0o600);
     console.info(
       JSON.stringify({
         ts: new Date().toISOString(),
         level: "warn",
-        msg: "FILA_API_KEY não definida — chave gerada para esta execução (válida só neste boot)",
-        apiKey: config.apiKey,
+        msg: "FILA_API_KEY não definida — chave gerada para esta execução (válida só neste boot), salva em arquivo com acesso restrito",
+        keyFile,
       }),
     );
   }

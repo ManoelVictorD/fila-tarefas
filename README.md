@@ -70,7 +70,7 @@ docker compose up -d
 # API:    http://localhost:3000/v1/...
 ```
 
-Na primeira subida, a chave de API é impressa no log do container (só uma vez). Para fixar a sua, edite o `docker-compose.yml`:
+Na primeira subida, a chave de API gerada é salva em `data/fila-api-key.txt` (acesso restrito, só o dono lê — nunca vai para o log em texto claro). Para fixar a sua, edite o `docker-compose.yml`:
 
 ```yaml
 environment:
@@ -92,7 +92,7 @@ Desenvolvimento (com reload): `npm run dev`.
 
 | Variável | Padrão | O que faz |
 |----------|--------|-----------|
-| `FILA_API_KEY` | gerada no boot | Chave de API (`X-Api-Key`). Fixe em produção. |
+| `FILA_API_KEY` | gerada no boot (salva em `data/fila-api-key.txt`) | Chave de API (`X-Api-Key`). Fixe em produção. |
 | `FILA_DB_PATH` | `./data/fila-tarefas.db` | Caminho do SQLite. |
 | `FILA_SEED_DEMO` | `false` | Enfileira 4 tarefas de demonstração no primeiro boot com banco vazio. |
 | `FILA_WORKER_CONCURRENCY` | `4` | Quantas tarefas rodam ao mesmo tempo. |
