@@ -8,6 +8,10 @@ import { isIP } from "node:net";
  * Bloqueia: loopback, rede privada (RFC 1918), link-local (169.254/16 — onde
  * vive o metadata endpoint das nuvens), CGNAT (100.64/10), documentação
  * (TEST-NET), multicast, reservado e IPv6 local/ULA/link-local.
+ * IPv4-mapped (`::ffff:127.0.0.1`) e IPv4-compatible (`::127.0.0.1`) são
+ * desembrulhados e julgados como o IPv4 embutido: o Node conecta no IPv4
+ * quando o endereço é mapeado, então julgar o literal IPv6 como "público"
+ * seria um bypass (auditoria 11/12, pass 4).
  *
  * Limitação conhecida (registrada no THREAT-MODEL): TOCTOU de DNS — o IP é
  * resolvido antes do fetch; um DNS que muda a resposta entre a checagem e a
@@ -64,6 +68,33 @@ const BLOCKED_IPV4_CIDRS = [
   "255.255.255.255/32", // broadcast
 ];
 
+/**
+ * Extrai o IPv4 embutido de um IPv6 IPv4-mapped (`::ffff:127.0.0.1`,
+ * `::ffff:7f00:1`, `0:0:0:0:0:ffff:7f00:1`) ou IPv4-compatible
+ * (`::127.0.0.1`, `::7f00:1`, `0:0:0:0:0:0:7f00:1`). Devolve `null` quando
+ * não há IPv4 embutido. Dois grupos hex de 16 bits formam os 4 octetos.
+ */
+function unwrapEmbeddedIpv4(lower: string): string | null {
+  const hexPairToIpv4 = (a: string, b: string): string | null => {
+    const hi = Number.parseInt(a, 16);
+    const lo = Number.parseInt(b, 16);
+    if (!Number.isInteger(hi) || !Number.isInteger(lo) || hi > 0xffff || lo > 0xffff) return null;
+    return `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+  };
+  // Forma pontilhada: ::ffff:127.0.0.1 / ::127.0.0.1
+  const dotted = lower.match(/^::(?:ffff:)?(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+  if (dotted) return dotted[1];
+  // Forma hex curta: ::ffff:7f00:1 / ::7f00:1
+  const short = lower.match(/^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (short) return hexPairToIpv4(short[1], short[2]);
+  // Forma expandida: 0:0:0:0:0:ffff:7f00:1 (mapped) / 0:0:0:0:0:0:7f00:1 (compatible)
+  const mapped = lower.match(/^0:0:0:0:0:ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (mapped) return hexPairToIpv4(mapped[1], mapped[2]);
+  const compatible = lower.match(/^0:0:0:0:0:0:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (compatible) return hexPairToIpv4(compatible[1], compatible[2]);
+  return null;
+}
+
 export function isPublicIp(ip: string): boolean {
   const family = isIP(ip);
   if (family === 4) {
@@ -73,6 +104,10 @@ export function isPublicIp(ip: string): boolean {
   }
   if (family === 6) {
     const lower = ip.toLowerCase();
+    // IPv4-mapped / IPv4-compatible: o endereço embutido é o destino real
+    // (o Node conecta no IPv4) — julga o IPv4, não o literal IPv6.
+    const embedded = unwrapEmbeddedIpv4(lower);
+    if (embedded !== null) return isPublicIp(embedded);
     if (lower === "::1" || lower === "::") return false;
     if (lower.startsWith("fe8") || lower.startsWith("fe9") || lower.startsWith("fea") || lower.startsWith("feb")) return false; // fe80::/10 link-local
     if (lower.startsWith("fc") || lower.startsWith("fd")) return false; // fc00::/7 ULA

@@ -1,6 +1,6 @@
 # Teste adversário — fila-tarefas (A21)
 
-> Executado em 2026-12-07, antes do primeiro push público, como suíte automatizada em `tests/adversarial.test.ts` (13 vetores) + verificação ao vivo do binário compilado. Nenhum vetor burlado sem correção.
+> Executado em 2026-12-07, antes do primeiro push público, como suíte automatizada em `tests/adversarial.test.ts` (20 vetores) + verificação ao vivo do binário compilado. Nenhum vetor burlado sem correção.
 
 ## Vetores tentados e resultado
 
@@ -23,6 +23,9 @@
 | 15 | Erro interno vazando stack/caminho | Respostas de erro | ✅ BLOQUEADO — resposta genérica + `request_id` | — |
 | 16 | Rajada acima do rate limit | `GET /v1/jobs` | ✅ BLOQUEADO — 429 com `Retry-After` | — |
 | 17 | Corpo vazio com `content-type: application/json` | `POST /v1/jobs/:id/retry` | ⚠️ ENCONTRADO E CORRIGIDO — o parser padrão do Fastify dava 500; parser customizado trata corpo vazio como `{}` | Parser JSON customizado em `server.ts` |
+| 18 | SSRF via IPv4-mapped IPv6 (`https://[::ffff:127.0.0.1]/`, `::ffff:7f00:1`, `0:0:0:0:0:ffff:7f00:1`, `::ffff:169.254.169.254`) | `isPublicIp` / `assertPublicUrl` | ⚠️ ENCONTRADO E CORRIGIDO (auditoria 11/12, pass 4) — o ramo IPv6 de `isPublicIp` julgava o literal como público e o Node conectaria no IPv4 embutido (127.0.0.1 / metadata). Agora o endereço mapeado é desembrulhado e julgado como o IPv4 embutido | `unwrapEmbeddedIpv4` em `src/ssrf.ts` |
+| 19 | SSRF via IPv4-compatible (`::127.0.0.1`, `::7f00:1`, `0:0:0:0:0:0:7f00:1`) | `isPublicIp` | ⚠️ ENCONTRADO E CORRIGIDO (auditoria 11/12, pass 4) — mesma causa do vetor 18; desembrulhado e julgado como IPv4 | `unwrapEmbeddedIpv4` em `src/ssrf.ts` |
+| 20 | DNS que resolve para IPv4-mapped (`::ffff:127.0.0.1`) | `assertPublicUrl` | ⚠️ ENCONTRADO E CORRIGIDO (auditoria 11/12, pass 4) — o endereço resolvido passa pelo mesmo desembrulhamento | `unwrapEmbeddedIpv4` em `src/ssrf.ts` |
 
 ## Falhas encontradas durante o teste (todas corrigidas antes do push)
 
@@ -30,6 +33,7 @@
 2. **Contador de tentativas não avançava** — o `attempts` não era incrementado na reivindicação. Corrigido: `attempts = attempts + 1` na transação de claim.
 3. **Transição "já no estado" parecia sucesso** — cancelar uma tarefa já cancelada devolvia 200. Corrigido: `transition()` retorna `null` quando a transição não é permitida → 409.
 4. **Erros do parser caíam em 500** — corpo vazio com JSON, JSON malformado e body >1 MB viravam `internal_error`. Corrigido: parser customizado + mapeamento no handler de erro (400/413).
+5. **SSRF via IPv4-mapped/compatible** (auditoria 11/12, pass 4, vetores 18–20) — `isPublicIp('::ffff:127.0.0.1')` devolvia `true`: o ramo IPv6 nunca desembrulhava o endereço mapeado, e o Node conectaria em 127.0.0.1 (ou no metadata, via `::ffff:169.254.169.254`). Corrigido: `unwrapEmbeddedIpv4` extrai o IPv4 embutido (forma pontilhada, hex curta e expandida, mapped e compatible) e o julga com as mesmas regras do IPv4. Regressão em `tests/adversarial.test.ts`.
 
 ## Risco residual conhecido
 
@@ -38,5 +42,5 @@
 ## Como reproduzir
 
 ```bash
-npm test   # inclui tests/adversarial.test.ts (13 vetores automatizados)
+npm test   # inclui tests/adversarial.test.ts (20 vetores automatizados)
 ```

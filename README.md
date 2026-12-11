@@ -172,6 +172,7 @@ npm audit --audit-level=high   # bloqueia HIGH/CRITICAL (também no CI)
 - **Máquina de estados explícita** com transições inválidas rejeitadas (409) e auditoria append-only.
 
 Detalhes, modelo de ameaça e exceções: [SECURITY.md](SECURITY.md) · [THREAT-MODEL.md](THREAT-MODEL.md) · [docs/adversarial-test.md](docs/adversarial-test.md).
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/feedback/stuff/eagpm6ivypa7139nauuy3cr3k/post.jsp — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## O que NÃO faz (limites honestos)
 

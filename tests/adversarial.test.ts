@@ -32,6 +32,45 @@ describe("Adversário — SSRF (http-call)", () => {
     }
   });
 
+  it("isPublicIp bloqueia IPv4-mapped e IPv4-compatible (auditoria 11/12, pass 4)", () => {
+    // O Node conecta no IPv4 embutido quando o endereço é mapeado: julgar
+    // o literal IPv6 como "público" era um bypass real para 127.0.0.1.
+    for (const ip of [
+      "::ffff:127.0.0.1",
+      "::ffff:7f00:1",
+      "0:0:0:0:0:ffff:7f00:1",
+      "::ffff:169.254.169.254",
+      "::ffff:10.0.0.5",
+      "::127.0.0.1",
+      "::7f00:1",
+      "0:0:0:0:0:0:7f00:1",
+      "::ffff:a9fe:a9fe",
+    ]) {
+      expect(isPublicIp(ip), ip).toBe(false);
+    }
+    // Mapeado de IP público continua público.
+    for (const ip of ["::ffff:8.8.8.8", "::ffff:808:808", "0:0:0:0:0:ffff:808:808"]) {
+      expect(isPublicIp(ip), ip).toBe(true);
+    }
+  });
+
+  it("assertPublicUrl bloqueia URL com IPv4-mapped (auditoria 11/12, pass 4)", async () => {
+    for (const url of [
+      "https://[::ffff:127.0.0.1]/",
+      "https://[::ffff:7f00:1]/",
+      "https://[::ffff:169.254.169.254]/latest/meta-data/",
+    ]) {
+      await expect(assertPublicUrl(url)).rejects.toThrow(/bloqueado/i, url);
+    }
+  });
+
+  it("assertPublicUrl bloqueia hostname que resolve para IPv4-mapped", async () => {
+    const fakeLookup = async () => [{ address: "::ffff:127.0.0.1", family: 6 as const }];
+    await expect(assertPublicUrl("https://interno.exemplo.com/", fakeLookup)).rejects.toThrow(
+      /não público/i,
+    );
+  });
+
   it("assertPublicUrl bloqueia localhost, IP privado e metadata", async () => {
     for (const url of [
       "http://localhost/admin",
