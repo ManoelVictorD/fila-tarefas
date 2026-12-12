@@ -101,7 +101,7 @@ Desenvolvimento (com reload): `npm run dev`.
 | `FILA_BACKOFF_MAX_MS` | `900000` | Teto do backoff (15 min). |
 | `FILA_RATE_LIMIT_MAX` | `120` | Requisições por janela, por chave. |
 | `FILA_RATE_LIMIT_WINDOW_MS` | `60000` | Janela do rate limit. |
-| `PORT` / `HOST` | `3000` / `0.0.0.0` | Porta e interface do servidor. |
+| `PORT` / `HOST` | `3000` / `127.0.0.1` (defina `HOST=0.0.0.0` para expor na rede) | Porta e interface do servidor. |
 
 ## Como usar a API
 

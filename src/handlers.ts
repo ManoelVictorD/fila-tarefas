@@ -94,8 +94,28 @@ export function createHandlers(ctx: HandlerContext): Map<string, JobHandler> {
       signal,
       redirect: "manual",
     });
-    const text = await response.text();
-    const truncated = text.length > MAX_HTTP_RESPONSE_BYTES;
+    // Lê o stream com teto (auditoria 12/12): destino que devolve GBs
+    // não estoura a memória — aborta ao passar do limite.
+    let text = "";
+    let truncated = false;
+    if (response.body !== null) {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let bytes = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (bytes > MAX_HTTP_RESPONSE_BYTES) {
+          truncated = true;
+          text += decoder.decode(value.subarray(0, Math.max(0, value.byteLength - (bytes - MAX_HTTP_RESPONSE_BYTES))));
+          await reader.cancel().catch(() => undefined);
+          break;
+        }
+        text += decoder.decode(value, { stream: true });
+      }
+      text += decoder.decode();
+    }
     return {
       status: response.status,
       body_preview: truncated ? text.slice(0, MAX_HTTP_RESPONSE_BYTES) : text,

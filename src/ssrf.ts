@@ -81,9 +81,23 @@ function unwrapEmbeddedIpv4(lower: string): string | null {
     if (!Number.isInteger(hi) || !Number.isInteger(lo) || hi > 0xffff || lo > 0xffff) return null;
     return `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
   };
-  // Forma pontilhada: ::ffff:127.0.0.1 / ::127.0.0.1
-  const dotted = lower.match(/^::(?:ffff:)?(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+  // Forma pontilhada: ::ffff:127.0.0.1 / ::127.0.0.1 / expandida
+  // 0:0:0:0:0:ffff:127.0.0.1 (auditoria 12/12)
+  const dotted = lower.match(/^(?:::|0:0:0:0:0:)(?:ffff:)?(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
   if (dotted) return dotted[1];
+  // SIIT ::ffff:0:127.0.0.1 / ::ffff:0:7f00:1 (auditoria 12/12)
+  const siitDotted = lower.match(/^::ffff:0:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+  if (siitDotted) return siitDotted[1];
+  const siit = lower.match(/^::ffff:0:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (siit) return hexPairToIpv4(siit[1], siit[2]);
+  // NAT64 64:ff9b::/96 e 64:ff9b:1::/48: IPv4 nos últimos 32 bits
+  const nat64 = lower.match(/^64:ff9b:(?:1:)?(?:0:)*([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (nat64) return hexPairToIpv4(nat64[1], nat64[2]);
+  const nat64Dotted = lower.match(/^64:ff9b:(?:1:)?(?:0:)*(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+  if (nat64Dotted) return nat64Dotted[1];
+  // 6to4 2002::/16: IPv4 nos bits 16-48 (2002:7f00:1:: = 127.0.0.1)
+  const sixTo4 = lower.match(/^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4}):/);
+  if (sixTo4) return hexPairToIpv4(sixTo4[1], sixTo4[2]);
   // Forma hex curta: ::ffff:7f00:1 / ::7f00:1
   const short = lower.match(/^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
   if (short) return hexPairToIpv4(short[1], short[2]);
@@ -112,7 +126,9 @@ export function isPublicIp(ip: string): boolean {
     if (lower.startsWith("fe8") || lower.startsWith("fe9") || lower.startsWith("fea") || lower.startsWith("feb")) return false; // fe80::/10 link-local
     if (lower.startsWith("fc") || lower.startsWith("fd")) return false; // fc00::/7 ULA
     if (lower.startsWith("ff")) return false; // multicast
-    if (lower.startsWith("2001:db8")) return false; // documentação
+    if (/^2001:0?db8:/.test(lower) || lower.startsWith("2001:db8")) return false; // documentação
+    if (lower.startsWith("64:ff9b:") || lower.startsWith("2002:")) return false; // tradução sem desembrulho seguro
+    if (lower.startsWith("100:")) return false; // discard-only 100::/64
     return true;
   }
   return false;
@@ -139,10 +155,14 @@ export async function assertPublicUrl(rawUrl: string, lookup: DnsLookupFn = defa
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new SsrfBlockedError("só http:// e https:// são permitidos");
   }
+  if (url.port !== "" && url.port !== "80" && url.port !== "443") {
+    throw new SsrfBlockedError("porta fora de 80/443 não é permitida");
+  }
   if (url.username !== "" || url.password !== "") {
     throw new SsrfBlockedError("credencial embutida na URL não é permitida");
   }
-  const hostname = url.hostname;
+  // Literal IPv6 vem com colchetes do WHATWG URL (auditoria 12/12).
+  const hostname = url.hostname.replace(/^\[|\]$/g, "");
   if (hostname === "" || hostname === "localhost") {
     throw new SsrfBlockedError("hostname local não é permitido");
   }

@@ -53,6 +53,8 @@ export class Worker {
     if (options.extraHandlers !== undefined) {
       for (const [name, handler] of options.extraHandlers) this.handlers.set(name, handler);
     }
+    // Boot: jobs running de um processo anterior são órfãos.
+    this.db.recoverOrphanedRunning(Date.now());
     if (!options.manual) this.startLoop();
   }
 

@@ -224,3 +224,26 @@ describe("Adversário — injeção e entrada maliciosa", () => {
     expect(response.body).not.toContain("não-revelar");
   });
 });
+
+// Auditoria quíntupla 12/12/2026 — NAT64/6to4/SIIT embutem IPv4 privado.
+describe("auditoria 12/12 — SSRF tradução IPv6", () => {
+  it("isPublicIp bloqueia NAT64, 6to4, SIIT e expandido pontilhado", () => {
+    for (const ip of [
+      "64:ff9b::7f00:1",
+      "64:ff9b::a9fe:a9fe",
+      "64:ff9b:1::7f00:1",
+      "2002:7f00:1::1",
+      "::ffff:0:7f00:1",
+      "0:0:0:0:0:ffff:127.0.0.1",
+      "2001:0db8::1",
+    ]) {
+      expect(isPublicIp(ip), ip).toBe(false);
+    }
+  });
+
+  it("assertPublicUrl aceita literal IPv6 público e bloqueia porta fora de 80/443", async () => {
+    const url = await assertPublicUrl("https://[2606:4700:4700::1111]/");
+    expect(url.hostname).toContain("2606");
+    await expect(assertPublicUrl("http://8.8.8.8:22/")).rejects.toThrow(/bloqueado/i);
+  });
+});

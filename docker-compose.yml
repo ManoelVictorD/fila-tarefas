@@ -7,6 +7,7 @@ services:
     environment:
       # Fixe a chave aqui (ou num .env) para não mudar a cada boot.
       # FILA_API_KEY: troque-por-uma-chave-longa-e-aleatoria
+      HOST: "0.0.0.0"
       FILA_DB_PATH: /app/data/fila-tarefas.db
       FILA_SEED_DEMO: "true"
       FILA_WORKER_CONCURRENCY: "4"

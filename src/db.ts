@@ -249,6 +249,21 @@ export class FilaDb {
     };
   }
 
+  /**
+   * Recupera jobs 'running' órfãos (crash/restart no meio da execução):
+   * voltam para 'failed' elegível à retentativa (auditoria 12/12).
+   */
+  recoverOrphanedRunning(now: number, staleMs = 0): number {
+    const result = this.db
+      .prepare(
+        `UPDATE jobs SET status = 'failed', run_at = ?, next_retry_at = ?,
+         last_error = 'recuperado após reinício (estava running)'
+         WHERE status = 'running' AND (started_at IS NULL OR started_at <= ?)`,
+      )
+      .run(now, now, now - staleMs);
+    return result.changes;
+  }
+
   /** Reivindica a próxima tarefa elegível (atômica: SELECT + UPDATE em transação). */
   claimNext(now: number): JobRow | null {
     const claim = this.db.transaction(() => {

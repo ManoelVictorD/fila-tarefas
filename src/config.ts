@@ -45,13 +45,16 @@ function parseBoolEnv(env: NodeJS.ProcessEnv, name: string, fallback: boolean): 
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const apiKeyFromEnv = env.FILA_API_KEY?.trim();
+  if (apiKeyFromEnv !== undefined && apiKeyFromEnv !== "" && apiKeyFromEnv.length < 32) {
+    throw new Error("FILA_API_KEY fraca: use pelo menos 32 caracteres (auditoria 12/12).");
+  }
   const apiKey =
     apiKeyFromEnv !== undefined && apiKeyFromEnv !== ""
       ? apiKeyFromEnv
       : randomBytes(24).toString("hex");
   return {
     port: parseIntEnv(env, "PORT", 3000),
-    host: env.HOST ?? "0.0.0.0",
+    host: env.HOST ?? "127.0.0.1",
     apiKey,
     apiKeyGenerated: apiKeyFromEnv === undefined || apiKeyFromEnv === "",
     dbPath: env.FILA_DB_PATH ?? "./data/fila-tarefas.db",

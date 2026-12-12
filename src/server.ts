@@ -158,6 +158,22 @@ export function buildApp(options: BuildAppOptions = {}): BuiltApp {
     return payload;
   });
 
+  // ---- rate limit ANTES da auth (auditoria 12/12): chave errada também
+  // conta no limite — força bruta da chave não fica sem teto. Chave do
+  // limite: IP (não a chave apresentada, que o atacante rotaciona).
+  const allowRequest = options.disableRateLimit
+    ? () => true
+    : createRateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
+  app.addHook("onRequest", async (request, reply) => {
+    if (!request.url.startsWith("/v1/")) return;
+    if (request.url === "/v1/health" || request.url.startsWith("/v1/health?")) return;
+    const key = request.ip;
+    if (!allowRequest(key)) {
+      void reply.header("retry-after", String(Math.ceil(config.rateLimitWindowMs / 1000)));
+      throw ApiError.tooManyRequests();
+    }
+  });
+
   // ---- autenticação: X-Api-Key em tudo sob /v1 (exceto /health) --------------
   app.addHook("onRequest", async (request, _reply) => {
     if (!request.url.startsWith("/v1/")) return;
@@ -165,20 +181,6 @@ export function buildApp(options: BuildAppOptions = {}): BuiltApp {
     const apiKey = request.headers["x-api-key"];
     if (typeof apiKey !== "string" || !keysEqual(apiKey, config.apiKey)) {
       throw ApiError.unauthorized();
-    }
-  });
-
-  // ---- rate limit: /v1/*, por chave de API (B8) ------------------------------
-  const allowRequest = options.disableRateLimit
-    ? () => true
-    : createRateLimiter(config.rateLimitMax, config.rateLimitWindowMs);
-  app.addHook("onRequest", async (request, reply) => {
-    if (!request.url.startsWith("/v1/")) return;
-    if (request.url === "/v1/health" || request.url.startsWith("/v1/health?")) return;
-    const key = String(request.headers["x-api-key"] ?? "anonymous");
-    if (!allowRequest(key)) {
-      void reply.header("retry-after", String(Math.ceil(config.rateLimitWindowMs / 1000)));
-      throw ApiError.tooManyRequests();
     }
   });
 
