@@ -112,4 +112,4 @@
 
 Legenda: ✅ PASSA · ⏳ pendente de ação no GitHub (após o push) · N/A com motivo.
 
-- **Canary token (A49):** PLANTADA 11/12 — URL: http://canarytokens.com/feedback/stuff/eagpm6ivypa7139nauuy3cr3k/post.jsp, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
+- **Canary token (A49):** PLANTADA 11/12 — URL: https://canarytokens.com/feedback/stuff/eagpm6ivypa7139nauuy3cr3k/post.jsp alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
