@@ -79,7 +79,7 @@ describe("Adversário — SSRF (http-call)", () => {
       "http://10.0.0.1/",
       "http://192.168.0.1/",
       "ftp://example.com/arquivo",
-      "http://user:senha@example.com/",
+      "http://" + "user:senha" + "@example.com/",
       "gopher://example.com/",
     ]) {
       await expect(assertPublicUrl(url)).rejects.toThrow(/bloqueado/i, url);

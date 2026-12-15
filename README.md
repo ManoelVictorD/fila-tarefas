@@ -56,7 +56,7 @@ POST /v1/jobs ──▶ pending ──▶ running ──▶ completed
 - **Node 20 + Fastify 5 + TypeScript** — API e worker no mesmo processo.
 - **SQLite (better-sqlite3, WAL)** — zero dependência externa pesada; o banco é um arquivo.
 - **Zod** — validação de entrada em tudo.
-- **Vitest** — 46 testes (API, worker, adversário).
+- **Vitest** — 51 testes (API, worker, adversário).
 - **Docker Compose** — imagem mínima, usuário não-root.
 - **CI (GitHub Actions)** — lint + typecheck + testes + build, `npm audit`, Trivy, Gitleaks, Semgrep + SARIF, dependency review, OSSF Scorecard.
 
@@ -149,7 +149,7 @@ Abra `http://localhost:3000/panel/`, cole a chave de API e acompanhe a esteira: 
 ## Como testar
 
 ```bash
-npm test          # 46 testes (API, worker, adversário)
+npm test          # 51 testes (API, worker, adversário)
 npm run lint      # ESLint
 npm run typecheck # TypeScript --noEmit
 npm run build     # compila para dist/
