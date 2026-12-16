@@ -23,3 +23,9 @@ Thumbs.db
 
 # Testes
 coverage/
+reports/
+mutants/
+.stryker-tmp/
+.coverage
+.ruff_cache/
+.hypothesis/

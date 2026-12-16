@@ -23,13 +23,11 @@ const STATUS_LABEL = {
   cancelled: "cancelada",
 };
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
 function headers() {
@@ -88,53 +86,45 @@ function renderStats(stats) {
 function renderFlow(jobs) {
   const flow = $("#flow");
   const recent = jobs.slice(0, 8);
+  flow.replaceChildren();
   if (recent.length === 0) {
-    flow.innerHTML = '<span class="flow-empty">Nenhuma tarefa ainda — enfileire a primeira acima.</span>';
+    flow.append(el("span", "flow-empty", "Nenhuma tarefa ainda — enfileire a primeira acima."));
     return;
   }
-  flow.innerHTML = recent
-    .map(
-      (job) =>
-        `<span class="flow-chip st-${escapeHtml(job.status)}" title="${escapeHtml(job.id)}"><span class="dot"></span>${escapeHtml(job.type)} · ${escapeHtml(STATUS_LABEL[job.status] || job.status)} · #${escapeHtml(job.id.slice(0, 8))}</span>`,
-    )
-    .join("");
+  for (const job of recent) {
+    const chip = el("span", `flow-chip st-${job.status}`);
+    chip.title = job.id;
+    chip.append(el("span", "dot"), document.createTextNode(`${job.type} · ${STATUS_LABEL[job.status] || job.status} · #${job.id.slice(0, 8)}`));
+    flow.append(chip);
+  }
 }
 
 function renderJobs(jobs) {
   const body = $("#jobs-body");
-  const filtered =
-    state.filter === "all" ? jobs : jobs.filter((job) => job.status === state.filter);
+  const filtered = state.filter === "all" ? jobs : jobs.filter((job) => job.status === state.filter);
+  body.replaceChildren();
   if (filtered.length === 0) {
-    body.innerHTML = '<tr><td colspan="9" class="empty">Nenhuma tarefa neste estado.</td></tr>';
-    return;
+    const row = el("tr"); const cell = el("td", "empty", "Nenhuma tarefa neste estado.");
+    cell.colSpan = 9; row.append(cell); body.append(row); return;
   }
-  body.innerHTML = filtered
-    .map(
-      (job) => `<tr data-id="${escapeHtml(job.id)}">
-        <td class="mono">#${escapeHtml(job.id.slice(0, 8))}</td>
-        <td>${escapeHtml(job.type)}</td>
-        <td><span class="badge ${escapeHtml(job.status)}">${escapeHtml(STATUS_LABEL[job.status] || job.status)}</span></td>
-        <td>${escapeHtml(job.priority)}</td>
-        <td>${escapeHtml(job.attempts)}/${escapeHtml(job.max_attempts)}</td>
-        <td>${escapeHtml(formatTime(job.created_at))}</td>
-        <td>${escapeHtml(formatMs(job.duration_ms))}</td>
-        <td class="error-cell" title="${escapeHtml(job.last_error || "")}">${escapeHtml(job.last_error ? job.last_error.slice(0, 60) : "")}</td>
-        <td>${job.status === "dead" || job.status === "failed" ? '<button type="button" class="filter retry-btn" data-id="' + escapeHtml(job.id) + '">reprocessar</button>' : ""}</td>
-      </tr>`,
-    )
-    .join("");
-  body.querySelectorAll("tr[data-id]").forEach((row) => {
-    row.addEventListener("click", (event) => {
-      if (event.target.closest(".retry-btn")) return;
-      openDrawer(row.getAttribute("data-id"));
-    });
-  });
-  body.querySelectorAll(".retry-btn").forEach((button) => {
-    button.addEventListener("click", async (event) => {
-      event.stopPropagation();
-      await retryJob(button.getAttribute("data-id"));
-    });
-  });
+  for (const job of filtered) {
+    const row = el("tr"); row.dataset.id = job.id;
+    const badgeCell = el("td"); badgeCell.append(el("span", `badge ${job.status}`, STATUS_LABEL[job.status] || job.status));
+    const errorCell = el("td", "error-cell", job.last_error ? job.last_error.slice(0, 60) : "");
+    errorCell.title = job.last_error || "";
+    const actionCell = el("td");
+    if (job.status === "dead" || job.status === "failed") {
+      const btn = el("button", "filter retry-btn", "reprocessar");
+      btn.type = "button"; btn.dataset.id = job.id;
+      btn.addEventListener("click", async (event) => { event.stopPropagation(); await retryJob(job.id); });
+      actionCell.append(btn);
+    }
+    row.append(el("td", "mono", `#${job.id.slice(0, 8)}`), el("td", "", job.type), badgeCell,
+      el("td", "", String(job.priority)), el("td", "", `${job.attempts}/${job.max_attempts}`),
+      el("td", "", formatTime(job.created_at)), el("td", "", formatMs(job.duration_ms)), errorCell, actionCell);
+    row.addEventListener("click", (event) => { if (!event.target.closest(".retry-btn")) openDrawer(job.id); });
+    body.append(row);
+  }
 }
 
 async function refresh() {
@@ -179,26 +169,29 @@ async function openDrawer(jobId) {
     const canCancel = ["pending", "failed"].includes(job.status);
     $("#drawer-retry").disabled = !canRetry;
     $("#drawer-cancel").disabled = !canCancel;
-    $("#drawer-body").innerHTML = `
-      <h3>Estado</h3>
-      <dl class="kv">
-        <dt>estado</dt><dd><span class="badge ${escapeHtml(job.status)}">${escapeHtml(STATUS_LABEL[job.status] || job.status)}</span></dd>
-        <dt>prioridade</dt><dd>${escapeHtml(job.priority)}</dd>
-        <dt>tentativas</dt><dd>${escapeHtml(job.attempts)} / ${escapeHtml(job.max_attempts)}</dd>
-        <dt>criada</dt><dd>${escapeHtml(job.created_at)}</dd>
-        <dt>próxima tentativa</dt><dd>${escapeHtml(job.next_retry_at || "—")}</dd>
-        <dt>duração</dt><dd>${escapeHtml(formatMs(job.duration_ms))}</dd>
-        <dt>último erro</dt><dd>${escapeHtml(job.last_error || "—")}</dd>
-        <dt>chave de idempotência</dt><dd>${escapeHtml(job.idempotency_key || "—")}</dd>
-      </dl>
-      <h3>Payload</h3>
-      <pre>${escapeHtml(JSON.stringify(job.payload, null, 2))}</pre>
-      <h3>Resultado</h3>
-      <pre>${escapeHtml(job.result === null ? "(sem resultado)" : JSON.stringify(job.result, null, 2))}</pre>
-      <h3>Eventos (auditoria)</h3>
-      <ul class="timeline">
-        ${events.length === 0 ? "<li>Nenhum evento registrado.</li>" : events.map((event) => `<li><span class="event-name">${escapeHtml(event.event)}</span><span class="event-time">${escapeHtml(event.created_at)}</span><span class="event-detail">${escapeHtml(event.detail || "")}</span></li>`).join("")}
-      </ul>`;
+    const drawerBody = $("#drawer-body");
+    drawerBody.replaceChildren();
+    const kv = el("dl", "kv");
+    const addKv = (term, valueNode) => { kv.append(el("dt", "", term)); const dd = el("dd"); dd.append(valueNode); kv.append(dd); };
+    addKv("estado", el("span", `badge ${job.status}`, STATUS_LABEL[job.status] || job.status));
+    addKv("prioridade", document.createTextNode(String(job.priority)));
+    addKv("tentativas", document.createTextNode(`${job.attempts} / ${job.max_attempts}`));
+    addKv("criada", document.createTextNode(job.created_at));
+    addKv("próxima tentativa", document.createTextNode(job.next_retry_at || "—"));
+    addKv("duração", document.createTextNode(formatMs(job.duration_ms)));
+    addKv("último erro", document.createTextNode(job.last_error || "—"));
+    addKv("chave de idempotência", document.createTextNode(job.idempotency_key || "—"));
+    const timeline = el("ul", "timeline");
+    if (events.length === 0) timeline.append(el("li", "", "Nenhum evento registrado."));
+    for (const event of events) {
+      const li = el("li");
+      li.append(el("span", "event-name", event.event), el("span", "event-time", event.created_at), el("span", "event-detail", event.detail || ""));
+      timeline.append(li);
+    }
+    drawerBody.append(el("h3", "", "Estado"), kv, el("h3", "", "Payload"),
+      el("pre", "", JSON.stringify(job.payload, null, 2)), el("h3", "", "Resultado"),
+      el("pre", "", job.result === null ? "(sem resultado)" : JSON.stringify(job.result, null, 2)),
+      el("h3", "", "Eventos (auditoria)"), timeline);
     $("#drawer").hidden = false;
   } catch (error) {
     window.alert(`Não foi possível abrir a tarefa: ${error.message}`);

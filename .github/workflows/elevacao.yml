@@ -1,0 +1,34 @@
+# Elevação onda 4 (16/12/2026) — piso A81-A90 (baseline v2.28, regra 46).
+# Só não-visual nesta passada (pausa de design 10:26): mutação agendada;
+# coverage com threshold e frescor rodam no CI de push. Axe/visual/
+# performance de interface aguardam o fim da pausa (registrado na matriz).
+name: Elevação (mutação)
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elevacao-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  elevacao:
+    name: Mutação
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.24.0
+          cache: npm
+      - run: npm ci
+      - name: Mutação (A83) — Stryker com break
+        run: npx stryker run
