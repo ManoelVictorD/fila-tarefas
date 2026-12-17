@@ -15,8 +15,11 @@
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.5.2",
     "@vitest/coverage-v8": "^4.1.12",
+    "axe-core": "4.14.1",
     "eslint": "^9.36.0",
     "fast-check": "^4.11.0",
+    "playwright-core": "1.66.0",
+    "pngjs": "7.0.0",
     "tsx": "^4.20.5",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.44.1",
@@ -37,7 +40,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "test:coverage": "vitest run --coverage",
-    "test:mutation": "stryker run"
+    "test:mutation": "stryker run",
+    "test:qa-visual": "node scripts/qa-visual.mjs"
   },
   "type": "module",
   "version": "1.0.0",

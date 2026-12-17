@@ -129,6 +129,9 @@ function renderJobs(jobs) {
 
 async function refresh() {
   if (!state.apiKey) return;
+  // Estado carregando (A95): visível enquanto a esteira busca os dados.
+  setLive(false, "carregando tarefas da esteira…");
+  document.querySelector("main").setAttribute("aria-busy", "true");
   try {
     const [stats, list] = await Promise.all([
       api("/v1/stats"),
@@ -141,6 +144,8 @@ async function refresh() {
     setLive(true, "ao vivo · atualizando a cada 2s");
   } catch (error) {
     setLive(false, error.status === 401 ? "chave inválida — confira a chave" : `erro: ${error.message}`);
+  } finally {
+    document.querySelector("main").removeAttribute("aria-busy");
   }
 }
 

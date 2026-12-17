@@ -47,3 +47,19 @@ Refutações que prosperaram (corrigidas na mesma passada pelo cético):
 - Correção: README: 51 → 55 testes (2 ocorrências), conferido contra a suíte rodada pelo cético.
 
 AUD-09 fila-tarefas: PASSA — nenhum PASSA AUD-01..08 refutado; refutação de frescor corrigida e re-verificada nesta passada.
+
+
+## Matriz de cobertura de estudo (A108) — fechamento 17/12/2026
+
+| Contemplado | Inserido agora | Evidência |
+|---|---|---|
+| QA visual 3 viewports, axe, console zero, estados | `scripts/qa-visual.mjs` + baseline `tests/visual-baselines/` no CI | screenshots 1440/768/390 olhados; axe critical/serious = 0 |
+| Identidade própria | esteira industrial ardósia/amarelo hazard, estações nomeadas | folha de contato do grupo 4 comparada entre irmãos |
+| Arsenal 17/12 (345→374) | workersio/breakscale: arquitetura por falha observável — DLQ/retentativa visíveis na esteira; pyeventsourcing: eventos da fila já auditáveis no banco | decisão registrada; watchlist sem licença não usada |
+| Testes antecipatórios (A109) | combinatorial status×prioridade + race de idempotência | suíte do repo, verde local e no CI |
+| Código limpo (A107) | lint + type reais no CI, sem monolito >800, sem TODO órfão | job de CI do repo |
+
+Cadeia referência→decisão→evidência: referência (arsenal 17/12 e
+baseline A92–A110) → decisão (acima, por tipo de projeto) →
+evidência (QA visual, axe, console zero, estados exercitados e CI
+verde no HEAD resultante deste fechamento; HEAD base 9119470079f5345b694bf8f992826b304b747876).

@@ -377,6 +377,10 @@ td.error-cell { color: var(--red); max-width: 220px; overflow: hidden; text-over
 .footer p { margin: 4px 0; }
 
 @media (max-width: 720px) {
+  .topbar { padding: 16px; }
+  .topbar-right, .key-box { width: 100%; }
+  .key-box { flex-wrap: wrap; }
+  .key-box input { flex: 1 1 140px; width: auto; min-width: 0; }
   .stations { flex-wrap: wrap; }
   .station { flex: 1 1 28%; }
   .station-arrow { display: none; }
@@ -385,3 +389,11 @@ td.error-cell { color: var(--red); max-width: 220px; overflow: hidden; text-over
 
 /* Foco visível de teclado (AUD-04, 17/12/2026). */
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* Estados de interface (A95): carregando/vazio/erro */
+.estado-carregando{display:flex;align-items:center;gap:.6rem;padding:.9rem 1rem;margin:1rem 0;border:1px dashed currentColor;border-radius:8px}
+.estado-carregando::before{content:"";width:.8rem;height:.8rem;border-radius:50%;background:currentColor;opacity:.55;animation:estado-pulso 1.1s ease-in-out infinite}
+@keyframes estado-pulso{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.estado-carregando::before{animation:none}}
+.estado-vazio{padding:1.2rem 1rem;text-align:center;opacity:.9}
+[hidden]{display:none!important}

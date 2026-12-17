@@ -29,7 +29,7 @@
         <input id="api-key" type="password" placeholder="FILA_API_KEY" autocomplete="off" spellcheck="false">
         <button id="key-save" type="button">Conectar</button>
       </div>
-      <div class="live" id="live-indicator" aria-live="polite">
+      <div class="live" id="live-indicator" aria-live="polite" role="status">
         <span class="live-dot" id="live-dot"></span>
         <span id="live-text">desconectado</span>
       </div>
@@ -61,7 +61,7 @@
           <div class="station station-dead" data-status="dead"><span class="station-count" id="count-dead">0</span><span class="station-name">DLQ</span><span class="station-desc">morta · reprocessar</span></div>
         </div>
       </div>
-      <div class="flow" id="flow" role="group" aria-label="Últimas tarefas na esteira"></div>
+      <div class="flow" id="flow" role="group" aria-label="Últimas tarefas na esteira"><span class="flow-empty">Nenhuma tarefa ainda — conecte com a chave de API e enfileire a primeira.</span></div>
     </section>
 
     <!-- MÉTRICAS -->
@@ -142,7 +142,7 @@
           <label class="refresh-toggle"><input type="checkbox" id="auto-refresh" checked> atualizar ao vivo (2s)</label>
         </div>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela de tarefas (rolável)">
         <table>
           <thead>
             <tr><th>ID</th><th>Tipo</th><th>Estado</th><th>Prior.</th><th>Tent.</th><th>Criada</th><th>Duração</th><th>Erro</th><th></th></tr>
