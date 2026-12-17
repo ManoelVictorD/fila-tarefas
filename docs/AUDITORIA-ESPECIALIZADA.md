@@ -28,4 +28,22 @@ Arquétipo: esteira industrial — estações ENTRADA→ESTEIRA→SAÍDA→RETEN
 | AUD-06 | PASSA | suíte adversária rodada: 55/55 testes (SSRF http-call bloqueado, SQL injection 400, XSS como dado, payload gigante, enumeração sem chave) |
 | AUD-07 | PASSA | ponta a ponta painel→API→worker→DLQ coberto na suíte (api.test + worker.test) e fluxo de erro exercido no navegador; idempotência com chave no formulário |
 | AUD-08 | PASSA | referências aplicadas: OWASP API Top 10:2023 (auth/SSRF — THREAT-MODEL T1/T5 com controle no código), RFC 1918 (bloqueio de faixas privadas no assertPublicUrl), padrão DLQ/backoff de filas (esteira visual) |
-| AUD-09 | NÃO PASSA — aguardando cético independente | segunda verificação por agente diferente do construtor ainda não executada nesta passada; quem corrigiu não se autoaprova |
+| AUD-09 | PASSA | cético independente tentou refutar cada PASSA AUD-01..08 com captura, axe, grep e suíte próprios — detalhe na seção AUD-09 abaixo |
+
+## AUD-09 — cético independente (segunda verificação)
+
+Independência: quem assina esta seção não construiu, não auditou (AUD-01..08) nem corrigiu este repositório nesta passada. Método: tarball do HEAD remoto baixado para diretório próprio, fonte viva conferida ANTES de ler os vereditos — captura própria desktop/tablet/mobile com console/overflow e screenshots olhados, axe próprio, grep de innerHTML e suíte rodada — e só depois confronto com cada veredito AUD-01..08. Folhas de contato desktop+mobile da passada olhadas pelo cético procurando gêmeo/arquétipo repetido não apontado: nenhum gêmeo entre os 7 nem contra o restante da folha.
+
+Tentativas de refutação:
+- AUD-01 esteira industrial com faixa zebrada e estações do domínio: nenhum vizinho na folha com esse arquétipo.
+- AUD-02/05 captura própria 3 viewports: overflowX=0, zero sobreposição/corte, console zero nos 3 viewports; KPIs em '—' são estado desconectado explicado no topo ('informe a chave de API'), não dado quebrado.
+- AUD-04 axe próprio: 0 critical/serious; 1 minor empty-table-header (best-practice) — não refuta o WCAG 2A/AA declarado.
+- AUD-05 innerHTML: grep próprio, nenhum no painel.
+- AUD-06/07 suíte rodada pelo cético: 55/55 verdes — bate com o declarado.
+- Frescor do README: contagem declarada 51 testes contra 55 reais rodados — defasada.
+
+Refutações que prosperaram (corrigidas na mesma passada pelo cético):
+- Frescor (melhoria): README declarava 51 testes; suíte real tem 55.
+- Correção: README: 51 → 55 testes (2 ocorrências), conferido contra a suíte rodada pelo cético.
+
+AUD-09 fila-tarefas: PASSA — nenhum PASSA AUD-01..08 refutado; refutação de frescor corrigida e re-verificada nesta passada.
