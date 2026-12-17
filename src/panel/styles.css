@@ -317,6 +317,9 @@ td.error-cell { color: var(--red); max-width: 220px; overflow: hidden; text-over
 .badge.cancelled { background: #f1f5f9; color: var(--muted); }
 
 /* ---------- drawer ---------- */
+/* Regressão AUD-02 (17/12/2026): display:flex da .drawer vencia o
+   [hidden] do navegador e a gaveta nascia aberta cobrindo a tela. */
+.drawer[hidden] { display: none; }
 .drawer {
   position: fixed;
   top: 0; right: 0; bottom: 0;
@@ -379,3 +382,6 @@ td.error-cell { color: var(--red); max-width: 220px; overflow: hidden; text-over
   .station-arrow { display: none; }
   .kv { grid-template-columns: 1fr; }
 }
+
+/* Foco visível de teclado (AUD-04, 17/12/2026). */
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
