@@ -29,6 +29,6 @@ jobs:
         with:
           node-version: 24.24.0
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Mutação (A83) — Stryker com break
         run: npx stryker run
