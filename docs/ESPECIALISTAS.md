@@ -139,3 +139,6 @@ Adendo ONDA G3 (mesma passada): CI reativado revelou lint quebrado
 preexistente (`__ENV` do k6 sem global no eslint); global declarado
 so para `tests/**/*.k6.js`, sem afrouxar regra, e default setup do
 CodeQL desligado (conflitava com a configuracao avancada).
+CI reativado tambem revelou testes quebrados: `npm ci --ignore-scripts`
+nao compila o binding nativo do better-sqlite3; rebuild explicito so
+dele no job de testes, demais scripts continuam bloqueados.
