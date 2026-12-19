@@ -6,6 +6,10 @@ Todo app precisa de tarefas em segundo plano. Sem fila, o trabalho pesado trava 
 
 O **fila-tarefas** resolve isso num binário só, com SQLite: enfileire pela API, acompanhe no painel, e quando uma tarefa falhar ela é retentada com backoff exponencial — e, esgotadas as tentativas, cai na DLQ (dead-letter queue), de onde pode ser reprocessada manualmente. Nada some em silêncio: cada transição de estado vira um evento de auditoria.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## Validação da dor (antes de codar)
 
 1. **Quem paga:** o desenvolvedor backend / CTO de um app Node que precisa de background jobs sem pagar SaaS nem operar Redis.
