@@ -134,3 +134,8 @@ desativado e falha a corrigir na mesma passada, nunca estado aceito.
 | AUD-07 Full stack | PASSA | CI completo no HEAD resultante desta passada |
 | AUD-08 Arsenal aplicado | PASSA | Cobertura total de linguagem e CI sempre ativo incorporados |
 | AUD-09 Cetico | PASSA | Diff conferido contra as classes; nada enfraquecido nem suprimido |
+
+Adendo ONDA G3 (mesma passada): CI reativado revelou lint quebrado
+preexistente (`__ENV` do k6 sem global no eslint); global declarado
+so para `tests/**/*.k6.js`, sem afrouxar regra, e default setup do
+CodeQL desligado (conflitava com a configuracao avancada).
