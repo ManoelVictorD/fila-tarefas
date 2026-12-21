@@ -30,5 +30,10 @@ jobs:
           node-version: 24.24.0
           cache: npm
       - run: npm ci --ignore-scripts
+      # better-sqlite3 e nativo: sem o script de instalacao o binding
+      # nao existe e o dry-run inicial do Stryker quebra nos testes de
+      # API (falha 21/12/2026); rebuild so dele, resto sem script,
+      # mesmo padrao do ci.yml.
+      - run: npm rebuild better-sqlite3
       - name: Mutação (A83) — Stryker com break
         run: npx stryker run
