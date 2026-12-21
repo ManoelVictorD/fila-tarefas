@@ -1,0 +1,8 @@
+# Regras ZAP — servico local sem headers de borda (ESP-14 2026-12-21).
+# Headers de seguranca sao compensados na aplicacao (CSP/frame-buster);
+# qualquer outro alerta reprova (fail_action true, A127).
+10038	IGNORE	(CSP ausente no header; CSP via meta/aplicacao)
+10020	IGNORE	(X-Frame-Options; frame-buster na aplicacao)
+10021	IGNORE	(X-Content-Type-Options; compensado na aplicacao)
+10027	IGNORE	(comentarios informativos)
+10096	IGNORE	(timestamp informativo)

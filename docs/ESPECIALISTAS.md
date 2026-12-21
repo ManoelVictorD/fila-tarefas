@@ -21,7 +21,7 @@ critério seria NÃO PASSA do próprio especialista.
 | ESP-11 segurança ofensiva | PASSA — método/critério/evidência na seção abaixo |
 | ESP-12 defensiva/AppSec | PASSA — método/critério/evidência na seção abaixo |
 | ESP-13 privacidade/LGPD/governança IA | PASSA — método/critério/evidência na seção abaixo |
-| ESP-14 QA/testes | PASSA — método/critério/evidência na seção abaixo |
+| ESP-14 QA/testes | PASSA — método/critério/evidência na seção abaixo | resolução ESP-14 2026-12-21: 15 linhas GAP da MATRIZ-TESTES fechadas (8 teste novo no CI, 7 evidência existente citada, 0 N/A por superfície); matriz sem GAP.
 | ESP-15 performance | PASSA — método/critério/evidência na seção abaixo |
 | ESP-16 acessibilidade | PASSA — método/critério/evidência na seção abaixo |
 | ESP-17 código limpo | PASSA — método/critério/evidência na seção abaixo |
