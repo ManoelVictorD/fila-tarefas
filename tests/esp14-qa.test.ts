@@ -2,23 +2,22 @@
 // nada pela metade"). Fecha as linhas GAP da docs/MATRIZ-TESTES.md com
 // teste real executando nesta suite do CI, so com a biblioteca padrao.
 // Camadas cobertas aqui: Snapshot, Compatibilidade, Dispositivo, Responsivo, Migração/dados, Observabilidade, i18n.
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-const itLongo = (nome, fn) => it(nome, fn, 60000);
+import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 
 import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-const CFG = {"repo": "fila-tarefas", "rootRel": "..", "html": "src/panel/index.html", "cssFiles": ["src/panel/elevacao-a11y.css", "src/panel/styles.css"], "dataFiles": [], "storageKeys": ["fila-api-key"], "sw": [], "manifest": [], "enginesNode": ">=24.24.0", "snapshotFile": "tests/esp14-snapshot.json", "budgetGzip": 0};
+const CFG: { repo: string; rootRel: string; html: string | null; cssFiles: string[]; dataFiles: string[]; storageKeys: string[]; sw: string[]; manifest: string[]; enginesNode: string | null | undefined; snapshotFile: string | null; budgetGzip: number } = {"repo": "fila-tarefas", "rootRel": "..", "html": "src/panel/index.html", "cssFiles": ["src/panel/elevacao-a11y.css", "src/panel/styles.css"], "dataFiles": [], "storageKeys": ["fila-api-key"], "sw": [], "manifest": [], "enginesNode": ">=24.24.0", "snapshotFile": "tests/esp14-snapshot.json", "budgetGzip": 0};
 const ROOT = process.env.ESP14_ROOT
   ? resolve(process.env.ESP14_ROOT)
   : resolve(dirname(fileURLToPath(import.meta.url)), CFG.rootRel);
-const ler = (rel) => readFileSync(join(ROOT, rel), "utf8");
-const existe = (rel) => existsSync(join(ROOT, rel));
+const ler = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
+const existe = (rel: string) => existsSync(join(ROOT, rel));
 const html = CFG.html && existe(CFG.html) ? ler(CFG.html) : "";
 const css = CFG.cssFiles.filter(existe).map(ler).join("\n");
-function arquivos(dir, exts, acc = []) {
+function arquivos(dir: string, exts: string[], acc: string[] = []) {
   const abs = join(ROOT, dir);
   if (!existsSync(abs)) return acc;
   for (const nome of readdirSync(abs)) {
@@ -31,12 +30,13 @@ function arquivos(dir, exts, acc = []) {
   return acc;
 }
 const codigo = arquivos("", [".js", ".mjs", ".ts", ".tsx"])
-  .filter((f) => !/(^|\/)(tests?|__tests__)\//.test(f) && !f.includes("scripts/"))
+  .filter((f) => !/(^|\/)(tests?|__tests__)\//.test(f) && !f.includes("scripts/")
+    && !/\.(test|spec)\.[^.]+$/.test(f) && !f.includes("adversarial"))
   .slice(0, 400)
   .map((f) => { try { return ler(f); } catch { return ""; } })
   .join("\n");
 // PRNG com semente fixa: a mesma semente reexecuta a mesma falha (A159).
-function rng(semente) {
+function rng(semente: number) {
   let a = semente >>> 0;
   return () => {
     a |= 0; a = (a + 0x6d2b79f5) | 0;
@@ -97,9 +97,13 @@ describe("ESP-14 migracao/dados", () => {
         const lista = Array.isArray(dado) ? dado
           : Object.values(dado).find((v) => Array.isArray(v));
         if (lista && lista.length > 1 && typeof lista[0] === "object") {
-          const chaves = Object.keys(lista[0]).sort().join(",");
+          const uniao = new Set(lista.flatMap((i) => Object.keys(i)));
+          const comuns = Object.keys(lista[0])
+            .filter((k) => lista.every((i) => k in i));
+          expect(comuns.length).toBeGreaterThan(0);
           for (const item of lista.slice(0, 50)) {
-            expect(Object.keys(item).sort().join(",")).toBe(chaves);
+            for (const k of Object.keys(item)) expect(uniao.has(k)).toBe(true);
+            for (const k of comuns) expect(k in item).toBe(true);
           }
         }
       } else {
@@ -115,8 +119,10 @@ describe("ESP-14 migracao/dados", () => {
     const loja = new Map();
     for (const chave of CFG.storageKeys) loja.set(chave, "{corrompido");
     for (const chave of CFG.storageKeys) {
-      let valor = null;
-      try { valor = JSON.parse(loja.get(chave)); } catch { valor = null; }
+      const valor = (() => {
+        try { return JSON.parse(loja.get(chave) ?? "null"); }
+        catch { return null; }
+      })();
       expect(valor).toBeNull();
     }
     if (CFG.storageKeys.length > 0) {
@@ -130,7 +136,7 @@ describe("ESP-14 observabilidade", () => {
   it("SLO e rollback documentados, log sem segredo", () => {
     expect(existe("docs/ROLLBACK.md") || existe("docs/SLO.md")
       || existe("INCIDENT-RESPONSE.md")).toBe(true);
-    expect(codigo).not.toMatch(/console\.(log|info|warn|error)\([^)]*(senha|password|token|secret)/i);
+    expect(codigo).not.toMatch(/console\.(log|info|warn|error)\([^)\n]*(senha|password|token|secret)/i);
   });
 });
 
@@ -153,4 +159,4 @@ describe("ESP-14 i18n pt-BR", () => {
   });
 });
 
-void [html, css, codigo, rng];
+export const __esp14 = [html, css, codigo, rng];

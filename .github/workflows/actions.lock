@@ -54,6 +54,11 @@ workflows:
         - 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020'
         - 'zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25'
 dependencies:
+    'zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25':
+        ref: 'v0.15.0'
+        commit: 'sha1-de8ad967d3548d44ef623df22cf95c3b0baf8b25'
+        owner_id: 6716868
+        repo_id: 245374268
     'actions/checkout@11d5960a326750d5838078e36cf38b85af677262':
         ref: 'v4.4.0'
         commit: 'sha1-11d5960a326750d5838078e36cf38b85af677262'
