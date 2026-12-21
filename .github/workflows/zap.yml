@@ -32,7 +32,7 @@ jobs:
           cache: npm
       - name: Build e subir servico local
         run: |
-          npm ci --ignore-scripts
+          npm ci
           npm run build
           PORT=3000 HOST=127.0.0.1 npm start > /tmp/servico.log 2>&1 &
           for i in $(seq 1 30); do
