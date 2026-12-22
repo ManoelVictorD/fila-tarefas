@@ -1,13 +1,13 @@
 /* fila-tarefas — painel da esteira (vanilla JS, sem dependências externas).
-   A chave de API fica só em sessionStorage (nunca em localStorage) e nunca
-   é enviada para outro lugar além desta origem. */
+   A chave de API fica só em memória (nunca em sessionStorage/localStorage,
+   ESP-08/13) e nunca é enviada para outro lugar além desta origem. */
 
 "use strict";
 
 const $ = (selector) => document.querySelector(selector);
 
 const state = {
-  apiKey: sessionStorage.getItem("fila-api-key") || "",
+  apiKey: "", // só em memória, nunca persistida (ESP-08/13)
   filter: "all",
   selectedJobId: null,
   jobs: [],
@@ -238,7 +238,6 @@ function init() {
       return;
     }
     state.apiKey = key;
-    sessionStorage.setItem("fila-api-key", key);
     refresh();
   });
   $("#api-key").addEventListener("keydown", (event) => {

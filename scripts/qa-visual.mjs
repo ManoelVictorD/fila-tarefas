@@ -243,19 +243,22 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, bypassCSP: true });
   await mockApi(page);
 
-  await page.addInitScript(() => sessionStorage.setItem("fila-api-key", "chave-qa-visual"));
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
+  // Chave só em memória (ESP-08/13): preenche e conecta como usuário.
+  await page.fill("#api-key", "chave-qa-visual");
+  await page.click("#key-save");
   await page.waitForTimeout(600);
   checa("estado vazio (empty): esteira sem tarefas orienta enfileirar",
     await page.evaluate(() => document.body.textContent.includes("Nenhuma tarefa ainda")));
   const pageErro = await browser.newPage({ viewport: { width: 1440, height: 900 }, bypassCSP: true });
-  await pageErro.addInitScript(() => sessionStorage.setItem("fila-api-key", "chave-errada"));
   await pageErro.route(/\/v1\//, async (route) => {
     await new Promise((r) => setTimeout(r, 900));
     await route.fulfill({ status: 401, contentType: "application/json",
       body: JSON.stringify({ error: { message: "unauthorized" } }) });
   });
   await pageErro.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await pageErro.fill("#api-key", "chave-errada");
+  await pageErro.click("#key-save");
   await pageErro.waitForTimeout(300);
   checa("estado carregando (loading): buscando tarefas da esteira",
     await pageErro.evaluate(() =>

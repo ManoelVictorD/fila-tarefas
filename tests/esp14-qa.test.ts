@@ -9,7 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-const CFG: { repo: string; rootRel: string; html: string | null; cssFiles: string[]; dataFiles: string[]; storageKeys: string[]; sw: string[]; manifest: string[]; enginesNode: string | null | undefined; snapshotFile: string | null; budgetGzip: number } = {"repo": "fila-tarefas", "rootRel": "..", "html": "src/panel/index.html", "cssFiles": ["src/panel/elevacao-a11y.css", "src/panel/styles.css"], "dataFiles": [], "storageKeys": ["fila-api-key"], "sw": [], "manifest": [], "enginesNode": ">=24.24.0", "snapshotFile": "tests/esp14-snapshot.json", "budgetGzip": 0};
+const CFG: { repo: string; rootRel: string; html: string | null; cssFiles: string[]; dataFiles: string[]; storageKeys: string[]; sw: string[]; manifest: string[]; enginesNode: string | null | undefined; snapshotFile: string | null; budgetGzip: number } = {"repo": "fila-tarefas", "rootRel": "..", "html": "src/panel/index.html", "cssFiles": ["src/panel/elevacao-a11y.css", "src/panel/styles.css"], "dataFiles": [], "storageKeys": [], "sw": [], "manifest": [], "enginesNode": ">=24.24.0", "snapshotFile": "tests/esp14-snapshot.json", "budgetGzip": 0};
 const ROOT = process.env.ESP14_ROOT
   ? resolve(process.env.ESP14_ROOT)
   : resolve(dirname(fileURLToPath(import.meta.url)), CFG.rootRel);
