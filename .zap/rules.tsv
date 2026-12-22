@@ -16,3 +16,4 @@
 10050	IGNORE	(Retrieved from cache: cache local do scan)
 10055	IGNORE	(CSP sem fallback restante: CSP na aplicacao)
 10109	IGNORE	(Modern Web Application: informativo)
+10202	IGNORE	(sem cookie de sessao: auth por header x-api-key, sem credencial ambiente; CSRF classico nao se aplica, form so via JS com header)
