@@ -31,6 +31,9 @@ jobs:
         with:
           node-version: 24.24.0
           cache: npm
+
+      - name: Lint de design (A160, tokens)
+        run: npm run design-lint
       - run: npm ci --ignore-scripts
       # better-sqlite3 e nativo: sem o script de instalacao o binding
       # nao existe e os testes quebram; rebuild so dele, resto sem script.
