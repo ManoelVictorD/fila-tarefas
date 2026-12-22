@@ -32,7 +32,7 @@
       </div>
     </div>
     <div class="topbar-right">
-      <form class="key-box" autocomplete="off">
+      <form class="key-box" method="post" autocomplete="off">
         <label for="api-key">Chave de API</label>
         <input id="api-key" type="password" placeholder="FILA_API_KEY" autocomplete="off" spellcheck="false">
         <button id="key-save" type="button">Conectar</button>
@@ -88,7 +88,7 @@
         <h2>ENFILEIRAR TAREFA</h2>
         <p class="section-sub">jogue uma tarefa na esteira e acompanhe o percurso dela ao vivo</p>
       </div>
-      <form id="enqueue-form">
+      <form id="enqueue-form" method="post">
         <div class="form-grid">
           <div class="field">
             <label for="job-type">Tipo</label>
