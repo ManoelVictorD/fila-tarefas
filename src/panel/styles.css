@@ -397,3 +397,55 @@ td.error-cell { color: var(--red); max-width: 220px; overflow: hidden; text-over
 @media (prefers-reduced-motion:reduce){.estado-carregando::before{animation:none}}
 .estado-vazio{padding:1.2rem 1rem;text-align:center;opacity:.9}
 [hidden]{display:none!important}
+
+/* Cores forcadas (ESP-16): ardosia e amarelo saem, entram cores do
+   sistema. Estado da tarefa e da esteira ganha borda e peso alem do
+   texto do selo, nunca so a cor do ponto ou da faixa. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  .topbar, .belt-section, .drawer-head { background: Canvas; color: CanvasText; border-bottom: 1px solid CanvasText; box-shadow: none; }
+  .brand-text p, .live, .section-sub, .metric-label, .footer, .kv dt { color: CanvasText; }
+  .brand-text h1::after, .section-head h2::after { background: Highlight; }
+  .live-dot { background: GrayText; border: 1px solid CanvasText; }
+  .live.on .live-dot { background: Highlight; box-shadow: none; }
+  .live.on { font-weight: bold; }
+  .belt-track { background: Canvas; border: 1px solid CanvasText; }
+  .belt-stripes { background: Highlight; }
+  .belt-gear, .station-arrow { color: CanvasText; }
+  .station { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .station-ok { border-top: 1px solid CanvasText; }
+  .station-warn { border-top: 1px dashed CanvasText; }
+  .station-dead { border: 1px solid CanvasText; outline: 1px solid CanvasText; }
+  .station-desc { color: CanvasText; }
+  .flow-chip { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .flow-chip .dot { background: GrayText; border: 1px solid CanvasText; }
+  .flow-chip.st-completed { border: 1px solid CanvasText; }
+  .flow-chip.st-failed { border: 1px dashed CanvasText; }
+  .flow-chip.st-dead { border: 1px solid CanvasText; outline: 1px solid CanvasText; font-weight: bold; }
+  .flow-chip.st-running { border: 1px solid Highlight; outline: 1px solid Highlight; }
+  .metric, .enqueue, .table-wrap { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .metric { border-left: 1px solid Highlight; }
+  .metric-value { color: CanvasText; }
+  input, select, textarea, .key-box input { background: Field; color: FieldText; border: 1px solid FieldText; }
+  button, .btn-primary, .key-box button, .idempotency-row button { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; box-shadow: none; }
+  .btn-danger { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; outline: 1px solid ButtonText; font-weight: bold; }
+  .filter { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .filter.active { background: Highlight; color: HighlightText; border: 1px solid Highlight; outline: 1px solid Highlight; font-weight: bold; }
+  .form-message.error { color: CanvasText; font-weight: bold; text-decoration: underline; }
+  .form-message.ok { color: CanvasText; }
+  th { background: Canvas; color: CanvasText; }
+  th, td { border-bottom: 1px solid CanvasText; }
+  td.error-cell { color: CanvasText; font-weight: bold; }
+  .badge { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .badge.running { border: 1px solid Highlight; outline: 1px solid Highlight; }
+  .badge.failed { border: 1px dashed CanvasText; }
+  .badge.dead { border: 1px solid CanvasText; outline: 1px solid CanvasText; font-weight: bold; }
+  .badge.cancelled { border: 1px dotted GrayText; color: GrayText; }
+  .drawer { background: Canvas; color: CanvasText; border-left: 1px solid CanvasText; box-shadow: none; }
+  .drawer-body pre { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  .timeline li { border-left: 1px solid Highlight; }
+  .estado-carregando { border: 1px dashed CanvasText; }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
