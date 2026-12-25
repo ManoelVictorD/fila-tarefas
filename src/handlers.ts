@@ -73,7 +73,7 @@ export function createHandlers(ctx: HandlerContext): Map<string, JobHandler> {
   handlers.set("sleep", async (payload, signal) => {
     const parsed = sleepPayloadSchema.safeParse(payload);
     if (!parsed.success) {
-      throw new Error("payload de sleep inválido: esperado { ms: número 0–300000 }");
+      throw new Error("payload de sleep inválido: esperado { ms: número de 0 a 300000 }");
     }
     const started = Date.now();
     await sleep(parsed.data.ms, signal);

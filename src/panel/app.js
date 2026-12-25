@@ -56,14 +56,14 @@ function setLive(connected, text) {
 }
 
 function formatMs(ms) {
-  if (ms === null || ms === undefined) return "—";
+  if (ms === null || ms === undefined) return "-";
   if (ms < 1000) return `${ms} ms`;
   if (ms < 60_000) return `${(ms / 1000).toFixed(1)} s`;
   return `${(ms / 60_000).toFixed(1)} min`;
 }
 
 function formatTime(iso) {
-  if (!iso) return "—";
+  if (!iso) return "-";
   return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
@@ -76,7 +76,7 @@ function renderStats(stats) {
   $("#count-dead").textContent = by.dead || 0;
   $("#stat-total").textContent = stats.total ?? 0;
   $("#stat-success").textContent =
-    stats.success_rate === null ? "—" : `${(stats.success_rate * 100).toFixed(1)}%`;
+    stats.success_rate === null ? "-" : `${(stats.success_rate * 100).toFixed(1)}%`;
   $("#stat-avg").textContent = formatMs(stats.avg_duration_ms);
   $("#stat-hour").textContent = stats.completed_last_hour ?? 0;
   $("#stat-failed-hour").textContent = stats.failed_last_hour ?? 0;
@@ -88,7 +88,7 @@ function renderFlow(jobs) {
   const recent = jobs.slice(0, 8);
   flow.replaceChildren();
   if (recent.length === 0) {
-    flow.append(el("span", "flow-empty", "Nenhuma tarefa ainda — enfileire a primeira acima."));
+    flow.append(el("span", "flow-empty", "Nenhuma tarefa ainda, enfileire a primeira acima."));
     return;
   }
   for (const job of recent) {
@@ -143,7 +143,7 @@ async function refresh() {
     renderJobs(state.jobs);
     setLive(true, "ao vivo · atualizando a cada 2s");
   } catch (error) {
-    setLive(false, error.status === 401 ? "chave inválida — confira a chave" : `erro: ${error.message}`);
+    setLive(false, error.status === 401 ? "chave inválida, confira a chave" : `erro: ${error.message}`);
   } finally {
     document.querySelector("main").removeAttribute("aria-busy");
   }
@@ -182,10 +182,10 @@ async function openDrawer(jobId) {
     addKv("prioridade", document.createTextNode(String(job.priority)));
     addKv("tentativas", document.createTextNode(`${job.attempts} / ${job.max_attempts}`));
     addKv("criada", document.createTextNode(job.created_at));
-    addKv("próxima tentativa", document.createTextNode(job.next_retry_at || "—"));
+    addKv("próxima tentativa", document.createTextNode(job.next_retry_at || "-"));
     addKv("duração", document.createTextNode(formatMs(job.duration_ms)));
-    addKv("último erro", document.createTextNode(job.last_error || "—"));
-    addKv("chave de idempotência", document.createTextNode(job.idempotency_key || "—"));
+    addKv("último erro", document.createTextNode(job.last_error || "-"));
+    addKv("chave de idempotência", document.createTextNode(job.idempotency_key || "-"));
     const timeline = el("ul", "timeline");
     if (events.length === 0) timeline.append(el("li", "", "Nenhum evento registrado."));
     for (const event of events) {
@@ -306,7 +306,7 @@ function init() {
     try {
       const data = await api("/v1/jobs", { method: "POST", body: JSON.stringify(body) });
       message.textContent = data.replayed
-        ? `Chave já usada — tarefa existente #${data.job.id.slice(0, 8)} (sem duplicar).`
+        ? `Chave já usada, tarefa existente #${data.job.id.slice(0, 8)} (sem duplicar).`
         : `Na esteira! Tarefa #${data.job.id.slice(0, 8)} criada.`;
       message.classList.add("ok");
       await refresh();

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Painel da fila-tarefas — acompanhe a esteira de tarefas em segundo plano: fila, execução, retentativas e DLQ.">
-  <title>fila-tarefas — Painel da Esteira</title>
+  <meta name="description" content="Painel da fila-tarefas: acompanhe a esteira de tarefas em segundo plano: fila, execução, retentativas e DLQ.">
+  <title>fila-tarefas: Painel da Esteira</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%278%27 fill=%27%231e293b%27/%3E%3Crect x=%272%27 y=%2718%27 width=%2744%27 height=%2712%27 rx=%276%27 fill=%27%23FACC15%27/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/panel/styles.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'">
 <link rel="stylesheet" href="elevacao-a11y.css">
 <meta property="og:title" content="fila-tarefas">
-<meta property="og:description" content="Fila de tarefas em segundo plano + painel — retentativas com backoff, DLQ e auditoria num binário só. Sem Redis, sem SaaS pago.">
+<meta property="og:description" content="Fila de tarefas em segundo plano + painel: retentativas com backoff, DLQ e auditoria num binário só. Sem Redis, sem SaaS pago.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 </head>
@@ -49,7 +49,7 @@
     <section class="belt-section" aria-label="Esteira de tarefas">
       <div class="section-head">
         <h2>A ESTEIRA</h2>
-        <p class="section-sub">cada tarefa entra pela esquerda, atravessa a esteira e sai concluída — ou cai na DLQ</p>
+        <p class="section-sub">cada tarefa entra pela esquerda, atravessa a esteira e sai concluída, ou cai na DLQ</p>
       </div>
       <div class="belt" aria-hidden="true">
         <div class="belt-track">
@@ -69,17 +69,17 @@
           <div class="station station-dead" data-status="dead"><span class="station-count" id="count-dead">0</span><span class="station-name">DLQ</span><span class="station-desc">morta · reprocessar</span></div>
         </div>
       </div>
-      <div class="flow" id="flow" role="group" aria-label="Últimas tarefas na esteira"><span class="flow-empty">Nenhuma tarefa ainda — conecte com a chave de API e enfileire a primeira.</span></div>
+      <div class="flow" id="flow" role="group" aria-label="Últimas tarefas na esteira"><span class="flow-empty">Nenhuma tarefa ainda, conecte com a chave de API e enfileire a primeira.</span></div>
     </section>
 
     <!-- MÉTRICAS -->
     <section class="metrics" aria-label="Métricas">
-      <div class="metric"><span class="metric-value" id="stat-total">—</span><span class="metric-label">tarefas no total</span></div>
-      <div class="metric"><span class="metric-value" id="stat-success">—</span><span class="metric-label">taxa de sucesso</span></div>
-      <div class="metric"><span class="metric-value" id="stat-avg">—</span><span class="metric-label">duração média</span></div>
-      <div class="metric"><span class="metric-value" id="stat-hour">—</span><span class="metric-label">concluídas na última hora</span></div>
-      <div class="metric"><span class="metric-value" id="stat-failed-hour">—</span><span class="metric-label">falhas na última hora</span></div>
-      <div class="metric"><span class="metric-value" id="stat-oldest">—</span><span class="metric-label">mais antiga na fila</span></div>
+      <div class="metric"><span class="metric-value" id="stat-total">-</span><span class="metric-label">tarefas no total</span></div>
+      <div class="metric"><span class="metric-value" id="stat-success">-</span><span class="metric-label">taxa de sucesso</span></div>
+      <div class="metric"><span class="metric-value" id="stat-avg">-</span><span class="metric-label">duração média</span></div>
+      <div class="metric"><span class="metric-value" id="stat-hour">-</span><span class="metric-label">concluídas na última hora</span></div>
+      <div class="metric"><span class="metric-value" id="stat-failed-hour">-</span><span class="metric-label">falhas na última hora</span></div>
+      <div class="metric"><span class="metric-value" id="stat-oldest">-</span><span class="metric-label">mais antiga na fila</span></div>
     </section>
 
     <!-- ENFILEIRAR -->
@@ -93,10 +93,10 @@
           <div class="field">
             <label for="job-type">Tipo</label>
             <select id="job-type" name="type">
-              <option value="echo">echo — devolve o payload</option>
-              <option value="sleep">sleep — espera N milissegundos</option>
-              <option value="http-call">http-call — chama uma URL pública</option>
-              <option value="fail-always">fail-always — falha de propósito (testa DLQ)</option>
+              <option value="echo">echo: devolve o payload</option>
+              <option value="sleep">sleep: espera N milissegundos</option>
+              <option value="http-call">http-call: chama uma URL pública</option>
+              <option value="fail-always">fail-always: falha de propósito (testa DLQ)</option>
             </select>
           </div>
           <div class="field">

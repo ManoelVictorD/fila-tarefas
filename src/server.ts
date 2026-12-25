@@ -148,7 +148,7 @@ export function buildApp(options: BuildAppOptions = {}): BuiltApp {
         title: "fila-tarefas",
         version: "1.0.0",
         description:
-          "Fila de tarefas em segundo plano + painel: enfileire, acompanhe, retente com backoff e reprocesse a DLQ — tudo num binário só, com SQLite. Sem Redis, sem SaaS pago.",
+          "Fila de tarefas em segundo plano + painel: enfileire, acompanhe, retente com backoff e reprocesse a DLQ, tudo num binário só, com SQLite. Sem Redis, sem SaaS pago.",
       },
       servers: [{ url: `http://localhost:${config.port}`, description: "Local" }],
       components: {
@@ -286,7 +286,7 @@ export function seedDemoJobs(db: FilaDb): void {
   const demos = [
     {
       type: "echo",
-      payload: { mensagem: "Olá da esteira — tarefa de demonstração" },
+      payload: { mensagem: "Olá da esteira, tarefa de demonstração" },
       priority: 5,
       maxAttempts: 3,
       timeoutMs: 30_000,
@@ -340,7 +340,7 @@ async function main(): Promise<void> {
       JSON.stringify({
         ts: new Date().toISOString(),
         level: "warn",
-        msg: "FILA_API_KEY não definida — chave gerada para esta execução (válida só neste boot), salva em arquivo com acesso restrito",
+        msg: "FILA_API_KEY não definida, chave gerada para esta execução (válida só neste boot), salva em arquivo com acesso restrito",
         keyFile,
       }),
     );

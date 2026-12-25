@@ -332,7 +332,7 @@ export class FilaDb {
         this.insertEvent(
           id,
           "failed",
-          `tentativa ${job.attempts}/${job.max_attempts} — próxima em ${new Date(nextRetryAt).toISOString()}: ${errorMessage}`,
+          `tentativa ${job.attempts}/${job.max_attempts}, próxima em ${new Date(nextRetryAt).toISOString()}: ${errorMessage}`,
           now,
         );
       }
