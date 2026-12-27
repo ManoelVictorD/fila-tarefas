@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { assertPublicUrl, SsrfBlockedError } from "./ssrf.js";
+import { LimitacaoPorDestino } from "./limitacaoAdaptativa.js";
 
 /**
  * Handlers embutidos — o que o worker sabe executar.
@@ -65,6 +66,7 @@ function sanitizeHeaders(headers: Record<string, string> | undefined): Record<st
 
 export function createHandlers(ctx: HandlerContext): Map<string, JobHandler> {
   const handlers = new Map<string, JobHandler>();
+  const limitacao = new LimitacaoPorDestino();
 
   /** echo — devolve o payload; útil para testar a fila de ponta a ponta. */
   handlers.set("echo", async (payload) => ({ echo: payload }));
@@ -87,6 +89,14 @@ export function createHandlers(ctx: HandlerContext): Map<string, JobHandler> {
       throw new Error("payload de http-call inválido: esperado { url, method?, headers?, body? }");
     }
     const url = await assertPublicUrl(parsed.data.url);
+    // Limitacao adaptativa (A183, ESP-10): destino recusando por
+    // sobrecarga recebe recusa local, sem rede, e a fila aplica o
+    // backoff existente em vez de insistir.
+    if (!limitacao.permitirChamada(url.host)) {
+      throw new Error(
+        `http-call recusado localmente pela limitacao adaptativa para ${url.host}`,
+      );
+    }
     const response = await ctx.fetchImpl(url.toString(), {
       method: parsed.data.method,
       headers: sanitizeHeaders(parsed.data.headers),
@@ -94,6 +104,11 @@ export function createHandlers(ctx: HandlerContext): Map<string, JobHandler> {
       signal,
       redirect: "manual",
     });
+    if (response.status === 429 || response.status === 503) {
+      limitacao.registrarRecusado(url.host);
+    } else {
+      limitacao.registrarAceito(url.host);
+    }
     // Lê o stream com teto (auditoria 12/12): destino que devolve GBs
     // não estoura a memória — aborta ao passar do limite.
     let text = "";

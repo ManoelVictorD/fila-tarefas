@@ -142,3 +142,35 @@ CodeQL desligado (conflitava com a configuracao avancada).
 CI reativado tambem revelou testes quebrados: `npm ci --ignore-scripts`
 nao compila o binding nativo do better-sqlite3; rebuild explicito so
 dele no job de testes, demais scripts continuam bloqueados.
+
+## Passada ESP-08 a ESP-14 de 2026-12-27 (baseline A183)
+
+Base conferida: 89f2a26. Fila de tarefas em segundo plano com painel,
+retentativas com backoff, DLQ e auditoria num binário só, com SQLite.
+
+- ESP-08 desktop: N/A. É serviço com painel web; não há Electron nem
+  binário desktop entregue ao usuário final.
+- ESP-09 IoT: N/A. Nenhum firmware ou aparelho; as tarefas são
+  enfileiradas pela API de quem integra.
+- ESP-10 limitação adaptativa no cliente: PASSA. O handler http-call,
+  cliente de serviços de terceiros com cota, conta por hospedeiro de
+  destino os pedidos tentados e aceitos em janela de 60 segundos,
+  K igual a 2, e recusa localmente sem rede quando o destino recusa
+  por sobrecarga com 429 ou 503, em src/limitacaoAdaptativa.ts ligado
+  em src/handlers.ts. A recusa local vira falha da tentativa e a fila
+  aplica backoff e DLQ existentes, sem perder a tarefa nem insistir
+  contra destino já recusando.
+- ESP-11 WebSocket com origem estranha: N/A. API e painel falam HTTP
+  com chave; não há WebSocket autenticado no código nem nas
+  dependências para testar origem.
+- ESP-12 teste decidido antes da entrega (SSDF PW.8): PASSA. Tipos
+  pelo ponto cego da revisão: limitador por destino provado isolando
+  hospedeiros, partição do backoff com jitter, testes adversariais de
+  SSRF e de API já no CI e mutação com Stryker. Achado triado: recusa
+  de um destino não barra outro destino, provado por teste.
+- ESP-13 governança em privacidade (LGPD, art. 50): PASSA, programa
+  em PRIVACY.md sobre payload de tarefa e registro de auditoria.
+- ESP-14 partição de equivalência (ISTQB 4.2.1): PASSA, 5 de 5
+  partições do computeBackoffMs em
+  tests/a183-limitacao-particao.test.ts, incluindo tentativa zero e
+  negativa e o teto com jitter.
