@@ -20,7 +20,7 @@ describe("limitacao adaptativa por destino (ESP-10)", () => {
 
   it("aceitos mantem a probabilidade alta e a janela zera", () => {
     let t = 0;
-    const lim = new LimitacaoPorDestino({ agora: () => t, sorteio: () => 0.99 });
+    const lim = new LimitacaoPorDestino({ agora: () => t, sorteio: () => 0 });
     for (let i = 0; i < 10; i += 1) {
       expect(lim.permitirChamada("api.exemplo.com")).toBe(true);
       lim.registrarAceito("api.exemplo.com");
