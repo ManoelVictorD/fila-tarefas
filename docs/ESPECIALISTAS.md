@@ -174,3 +174,12 @@ retentativas com backoff, DLQ e auditoria num binário só, com SQLite.
   partições do computeBackoffMs em
   tests/a183-limitacao-particao.test.ts, incluindo tentativa zero e
   negativa e o teto com jitter.
+
+## ESP-15 a ESP-21 (2026-12-28)
+
+Matriz conferida no código e aplicada nesta passada. ESP-15 N/A:
+painel da esteira em lista e texto; nenhuma imagem de conteúdo pede srcset. ESP-16 PASSA: painel único da esteira com título próprio no index.html do painel, sem vista separada para nomear. ESP-17 PASSA:
+cancelamento do corpo truncado no teto ganhou o motivo escrito e o check-links declara o arquivo ilegível pulado. ESP-18 PASSA: .env.example novo documentando PORT, HOST, FILA_API_KEY sem valor real, banco, worker, backoff, limite, demonstração, LOG_JSON e variáveis de conferência. ESP-19 PASSA: O ci.yml roda a revisão de dependência só em pull request e bloqueia severidade alta, com ação fixada por SHA completo. ESP-20 PASSA: No docs/SLO.md entrou o critério de chamado humano, que exige urgência, ação possível e impacto visível juntos. ESP-21 N/A:
+fila com backoff, limite e DLQ por regra, sem treino nem serviço de modelo.
+
+Matriz da esteira em uma linha: imagem N/A, título PASSA, exceção PASSA, ambiente PASSA, dependência no PR PASSA, alerta PASSA, modelo N/A.

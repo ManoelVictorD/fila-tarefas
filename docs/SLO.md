@@ -20,3 +20,14 @@ recusando tudo faz as tarefas seguintes daquele hospedeiro serem
 recusadas localmente, sem pacote na rede, e entrarem no backoff da
 fila; outro hospedeiro segue normal. A tarefa nunca some: esgotadas
 as tentativas, ela cai na DLQ auditável.
+
+## Quando chamar uma pessoa (ESP-20, 2026-12-28)
+
+O critério de chamado humano junta urgência, ação possível e
+impacto visível. Urgência é tarefa com prazo real parada na fila ou
+executando em duplicidade contra o destino; ação possível é pausar o
+worker, corrigir a configuração, drenar a DLQ com critério ou avisar
+quem enfileirou; impacto visível é a esteira atrasando entrega ou
+batendo repetido num hospedeiro que já recusou. Backoff normal,
+recusa isolada de destino e conferência visual falhando ficam no
+registro e na issue da rotina, sem chamar ninguém.

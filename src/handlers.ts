@@ -124,7 +124,7 @@ export function createHandlers(ctx: HandlerContext): Map<string, JobHandler> {
         if (bytes > MAX_HTTP_RESPONSE_BYTES) {
           truncated = true;
           text += decoder.decode(value.subarray(0, Math.max(0, value.byteLength - (bytes - MAX_HTTP_RESPONSE_BYTES))));
-          await reader.cancel().catch(() => undefined);
+          await reader.cancel().catch(() => undefined); // Corpo ja truncado no teto: cancelar e so liberar o soquete, falha aqui nao muda o resultado truncado.
           break;
         }
         text += decoder.decode(value, { stream: true });
